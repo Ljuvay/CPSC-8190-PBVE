@@ -6,11 +6,35 @@ Ray Marcher Entry Point
 */
 
 #include "engine/engine.h" //Shorten with makefile
+#include "renderSettings.h"
 
-int main()
+renderSettings inputArgs(int argc, char** argv)
 {
+	renderSettings rSettings;
+	for (int i = 1; i < argc - 1; i++)
+	{
+		std::string input = argv[i];
+		if (input == "-w") rSettings.width = std::atoi(argv[++i]);
+		else if (input == "-h") rSettings.height = std::atoi(argv[++i]);
+		else if (input == "-kappa") rSettings.kappa = std::atof(argv[++i]);
+		else if (input == "-ds") rSettings.deltaS = std::atof(argv[++i]);
+		else if (input == "-frames") rSettings.frameCount = std::atoi(argv[++i]);
+		else if (input == "-Tmin") rSettings.Tmin = std::atof(argv[++i]);
+		else if (input == "-sNear") rSettings.sNear = std::atof(argv[++i]);
+		else if (input == "-sFar") rSettings.sFar = std::atof(argv[++i]);
+		else std::cout << input << " is not a valid parameter\n";
+	}
+	return rSettings;
+}
+
+int main(int argc, char** argv)
+{
+	renderSettings settings = inputArgs(argc, argv);
+
 	Engine RayEngine;
-	RayEngine.init();
-	RayEngine.run();
+	RayEngine.init(settings);
+	RayEngine.run(settings);
 	RayEngine.cleanup();
+
+	return 0;
 }

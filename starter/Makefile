@@ -38,3 +38,11 @@ genswig:	swig/bishop.i	$(OFILES)
 	$(SWIGEXEC) -c++ -python -shadow -I./include/ swig/bishop.i
 	$(SWIGCXX) -c swig/bishop_wrap.cxx  $(INCLUDES) -o swig/bishop_wrap.o
 	$(SWIGCXX) swig/bishop_wrap.o $(LIB) -o swig/_bishop.so
+
+MAINCXX = g++ -g -O2 -fopenmp -std=c++14
+SRCS = $(shell find src -name '*.cpp')
+MAINOUT = render
+EXTRAFLAGS = $(shell pkg-config --cflags --libs OpenEXR Imath)
+
+render: all
+	$(MAINCXX) $(INCLUDES) -Isrc $(SRCS) $(LIB) $(EXTRAFLAGS) -o $(MAINOUT)
