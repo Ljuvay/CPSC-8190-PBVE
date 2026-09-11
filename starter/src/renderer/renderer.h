@@ -3,9 +3,7 @@
 
 #include <omp.h>
 
-#include <ImfRgbaFile.h>
-#include <ImfArray.h>
-#include <ImfChannelList.h>
+#include <OpenImageIO/imageio.h>
 
 #include "rayMarcher/rayMarcher.h"
 #include "scene/scene.h"

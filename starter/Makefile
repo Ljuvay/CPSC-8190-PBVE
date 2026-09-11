@@ -42,7 +42,7 @@ genswig:	swig/bishop.i	$(OFILES)
 MAINCXX = g++ -g -O2 -fopenmp -std=c++14
 SRCS = $(shell find src -name '*.cpp')
 MAINOUT = render
-EXTRAFLAGS = $(shell pkg-config --cflags --libs OpenEXR Imath)
+EXTRAFLAGS = $(shell pkg-config --cflags OpenImageIO) -lOpenImageIO -lOpenImageIO_Util
 
 render: all
-	$(MAINCXX) $(INCLUDES) -Isrc $(SRCS) $(LIB) $(EXTRAFLAGS) -o $(MAINOUT)
+	$(MAINCXX) $(INCLUDES) -Isrc $(SRCS) $(EXTRAFLAGS) $(LIB) -o $(MAINOUT)

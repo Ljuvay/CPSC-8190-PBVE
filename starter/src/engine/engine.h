@@ -2,6 +2,8 @@
 #define ENGINE_H
 
 #include <memory>
+#include <sstream>
+#include <iomanip>
 
 #include "scene/scene.h"
 #include "renderer/renderer.h"

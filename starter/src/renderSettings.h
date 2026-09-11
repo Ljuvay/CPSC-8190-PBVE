@@ -8,14 +8,17 @@ the settings here are the defaults, good for testing
 
 struct renderSettings
 {
-	int width = 800;
-	int height = 600;
-	int frameCount = 120;
-	float kappa = 4.0f;
+	int width = 800; // Screen width
+	int height = 600; // Screen height
+	int frameCount = 120; // Number of frames
+	float kappa = 4.0f; 
 	float deltaS = 0.01f;
 	float sNear = 0.1f;
 	float sFar = 20.0f;
 	float Tmin = 0.01f;
+	float camR = 8.0; // Camera radius
+	float numRot = 1.0; // Number of rotations within frame count
+	float camH = -4.0; // Camera height
 };
 
 #endif // !RENDERSETTINGS_H

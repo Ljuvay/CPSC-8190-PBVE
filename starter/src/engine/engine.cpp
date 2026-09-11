@@ -15,8 +15,15 @@ void Engine::init(const renderSettings& rS)
 void Engine::run(const renderSettings& rS)
 {
 	std::cout << "Render Starting\n";
-	g_scene->update();
-	m_renderer->RenderFrame(rS.width, rS.height, "output.exr");
+	for (int currFrame = 0; currFrame < rS.frameCount; currFrame++) {
+		std::cout << "Rendering Frame " << currFrame << std::endl;
+		g_scene->update();
+
+		std::ostringstream frameName;
+		frameName << "Dckauff_1" << "." << std::setw(4) << std::setfill('0') << currFrame << ".exr";
+
+		m_renderer->RenderFrame(rS.width, rS.height, frameName.str());
+	}
 	std::cout << "Render Finished\n";
 }
 

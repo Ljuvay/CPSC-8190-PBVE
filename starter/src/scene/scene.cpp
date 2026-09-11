@@ -5,7 +5,9 @@ const int DefaultFOV = 75;
 void Scene::init(const renderSettings& rS)
 {
 	g_Camera = std::make_shared<lux::Camera>();
-	initCamera(rS.width, rS.height, rS.sNear, rS.sFar);
+	m_settings = rS;
+	m_currentFrame = 0;
+	initCamera(rS, m_currentFrame);
 
 	//Head
 	auto head = new lux::SphereVolume(lux::Vector(0.0, -2.0, 0.0), 1.0);
@@ -48,8 +50,8 @@ void Scene::init(const renderSettings& rS)
 	auto shoulderR = new lux::SphereVolume(lux::Vector(0.9, -2.8, 0.0), 0.25);
 	auto upperArmR = new EllipseVolume(lux::Vector(0.9, -3.3, 0.0), lux::Vector(0.0, 1.0, 0.0), 0.5, 0.2);
 	auto elbowR = new lux::SphereVolume(lux::Vector(0.9, -3.8, 0.0), 0.2);
-	auto forearmR = new EllipseVolume(lux::Vector(0.9, -4.2, 0.0), lux::Vector(0.0, 1.0, 0.0), 0.4, 0.18);
-	auto handR = new lux::SphereVolume(lux::Vector(0.9, -4.6, 0.0), 0.22);
+	auto forearmR = new EllipseVolume(lux::Vector(1.1, -3.55, -0.25), lux::Vector(0.5, 0.615, -0.615), 0.4, 0.18);
+	auto handR = new lux::SphereVolume(lux::Vector(1.3, -3.3, -0.5), 0.22);
 	auto armR = new UnionVolume(shoulderR, new BlinnBlendVolume(upperArmR, new UnionVolume(elbowR, new UnionVolume(forearmR, handR))));
 
 	// Legs
@@ -68,16 +70,25 @@ void Scene::init(const renderSettings& rS)
 	auto legR = new UnionVolume(hipR, new UnionVolume(thighR, new UnionVolume(kneeR, new UnionVolume(shinR, footR))));
 
 	// Accessories for rest of primitives
-	auto gem = new IcosahedronVolume(lux::Vector(0.0, 0.0, 0.0));
-	auto gemScaled = new ScaleVolume(gem, 0.25);
-	auto gemHollow = new ShellVolume(gemScaled, 0.12);
-	auto gemMoved = new TranslateVolume(gemHollow, lux::Vector(0.0, -3.3, -0.55));
+	
+	auto staffShaft = new EllipseVolume(lux::Vector(1.3, -4.5, -0.5), lux::Vector(0.0, 1.0, 0.0), 2.5, 0.05);
 
-	auto headDecoration = new SteinerPatchVolume(lux::Vector(0.0, 0.0, 0.0));
-	auto headDecScaled = new ScaleVolume(headDecoration, 0.2);
-	auto headDec = new TranslateVolume(headDecScaled, lux::Vector(0.0, -0.85, 0.0));
+	auto orbPos = lux::Vector(1.3, -1.85, -0.5);
+	auto orbCoreIco = new IcosahedronVolume(lux::Vector(0.0, 0.0, 0.0));
+	auto orbCoreIcoScaled = new ScaleVolume(orbCoreIco, 0.1);
+	auto orbCoreIcoMoved = new TranslateVolume(orbCoreIcoScaled, orbPos);
 
-	auto decorations = new UnionVolume(new MaskVolume(gemMoved), new MaskVolume(headDec));
+	auto orbCoreSteiner = new SteinerPatchVolume(lux::Vector(0.0, 0.0, 0.0));
+	auto orbCoreSteinerScaled = new ScaleVolume(orbCoreSteiner, 0.5);
+	auto orbCoreSteinerMoved = new TranslateVolume(orbCoreSteinerScaled, orbPos);
+
+	auto orbGlassSphere = new lux::SphereVolume(lux::Vector(0.0, 0.0, 0.0), 1.0);
+	auto orbGlassScaled = new ScaleVolume(orbGlassSphere, 0.2);
+	auto orbGlassHollow = new ShellVolume(orbGlassScaled, 0.05);
+	auto orbGlassMoved = new TranslateVolume(orbGlassHollow, orbPos);
+
+	auto orb = new UnionVolume(new MaskVolume(orbGlassMoved), new UnionVolume(new MaskVolume(orbCoreIcoMoved), new MaskVolume(orbCoreSteinerMoved)));
+	auto staff = new UnionVolume(new MaskVolume(staffShaft), new UnionVolume(new MaskVolume(orbCoreIcoMoved), new MaskVolume(orbCoreSteinerMoved)));
 
 	//Combine Everything
 	auto limbs = new UnionVolume(armL, new UnionVolume(armR, new UnionVolume(legL, legR)));
@@ -86,29 +97,46 @@ void Scene::init(const renderSettings& rS)
 	//Final Moves
 	//auto movedBody = new TranslateVolume(body, lux::Vector(0.0, 3.4, 0.0));
 
-	auto fullBody = new UnionVolume(fullHead, new UnionVolume(body, decorations));
+	auto fullBody = new UnionVolume(fullHead, new UnionVolume(body, staff));
 
 	m_density = lux::ScalarField(fullBody);
 
 	//Colors
-	lux::ColorField Yellow(new lux::ConstantColor(lux::Color(1.0, 1.0, 0.0, 1.0)));
+	lux::ColorField Yellow(new lux::ConstantColor(lux::Color(0.85, 0.75, 0.0, 1.0)));
 	lux::ColorField Black(new lux::ConstantColor(lux::Color(0.0, 0.0, 0.0, 1.0)));
 	lux::ColorField Teal(new lux::ConstantColor(lux::Color(0.2, 0.7, 0.65, 1.0)));
 	auto skinShapes = new UnionVolume(head, fullBody);
-	auto featuresDecorations = new SelectColor(faceFeatures, decorations, Black, Teal);
-	m_color = new SelectColor(skinShapes, new UnionVolume(faceFeatures, decorations), Yellow, featuresDecorations);
+	auto featuresDecorations = new SelectColor(faceFeatures, staff, Black, Teal);
+	m_color = new SelectColor(skinShapes, new UnionVolume(faceFeatures, staff), Yellow, featuresDecorations);
 }
 
 void Scene::update()
 {
-	
+	initCamera(m_settings, m_currentFrame);
+	m_currentFrame++;
 }
 
-void Scene::initCamera(const int width, const int height, const float sNear, const float sFar)
+void Scene::initCamera(const renderSettings& rS, const int frameNum)
 {
-	g_Camera->setEyeViewUp(lux::Vector(10.0, -3.0, 0.0), lux::Vector(-1.0, 0.0, 0.0), lux::Vector(0.0, 1.0, 0.0));
+	const float totalDeg = 360.0 * rS.numRot;
+	const float DegPerFrame = totalDeg * ((float)frameNum / (float)rS.frameCount);
+
+	const float rot = DegPerFrame * M_PI / 180.0;
+
+	lux::Vector target(0.0, rS.camH, 0.0);
+
+	lux::Vector eye(
+		target.X() + rS.camR * sin(rot),
+		target.Y(),
+		target.Z() + rS.camR * cos(rot)
+	);
+
+	lux::Vector curView = (target - eye).unitvector();
+	lux::Vector upVec(0.0, 1.0, 0.0);
+
+	g_Camera->setEyeViewUp(eye, curView, upVec);
 	g_Camera->setFov(DefaultFOV);
-	g_Camera->setAspectRatio((double)width / (double)height);
-	g_Camera->setNearPlane((double)sNear);
-	g_Camera->setFarPlane((double)sFar);
+	g_Camera->setAspectRatio((float)rS.width / (float)rS.height);
+	g_Camera->setNearPlane((float)rS.sNear);
+	g_Camera->setFarPlane((float)rS.sFar);
 }

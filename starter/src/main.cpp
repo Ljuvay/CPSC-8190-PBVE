@@ -22,6 +22,9 @@ renderSettings inputArgs(int argc, char** argv)
 		else if (input == "-Tmin") rSettings.Tmin = std::atof(argv[++i]);
 		else if (input == "-sNear") rSettings.sNear = std::atof(argv[++i]);
 		else if (input == "-sFar") rSettings.sFar = std::atof(argv[++i]);
+		else if (input == "-camR") rSettings.camR = std::atof(argv[++i]);
+		else if (input == "-nRot") rSettings.numRot = std::atof(argv[++i]);
+		else if (input == "-camH") rSettings.camH = std::atof(argv[++i]);
 		else std::cout << input << " is not a valid parameter\n";
 	}
 	return rSettings;

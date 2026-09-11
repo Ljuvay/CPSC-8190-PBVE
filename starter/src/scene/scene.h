@@ -17,11 +17,14 @@ public:
 	lux::ColorField getColorField() const { return m_color;  }
 	std::shared_ptr<lux::Camera> getCamera() const { return g_Camera; }
 private:
-	void initCamera(const int width, const int height, const float sNear, const float sFar);
+	void initCamera(const renderSettings& rS, const int frameNum);
 
 	std::shared_ptr<lux::Camera> g_Camera;
 	lux::ScalarField m_density;
 	lux::ColorField m_color;
+
+	renderSettings m_settings;
+	int m_currentFrame = 0;
 };
 
 #endif // !SCENE_H

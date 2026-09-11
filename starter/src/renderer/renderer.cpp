@@ -1,5 +1,7 @@
 #include "renderer/renderer.h"
 
+OIIO_NAMESPACE_USING
+
 void Renderer::init(const renderSettings& rS)
 {
 	m_RayMarcher = std::make_unique<RayMarcher>(rS.sNear, rS.sFar, rS.kappa, rS.deltaS, rS.Tmin);
@@ -7,8 +9,7 @@ void Renderer::init(const renderSettings& rS)
 
 void Renderer::RenderFrame(int width, int height, const std::string& filename)
 {
-	Imf::Array2D<Imf::Rgba> pixels;
-	pixels.resizeErase(height, width);
+	std::vector<float> pixels(width * height * 4);
 
 	auto camera = g_Scene.getCamera();
 	auto density = g_Scene.getDensityField();
@@ -24,11 +25,18 @@ void Renderer::RenderFrame(int width, int height, const std::string& filename)
 			Ray thisRay(camera->eye(), direction);
 			lux::Color thisPixel = m_RayMarcher->RayMarchOnePixel(thisRay, density, color);
 
-			pixels[py][px] = Imf::Rgba(thisPixel[0], thisPixel[1], thisPixel[2], thisPixel[3]);
+			int x2 = (py * width + px) * 4;
+			pixels[x2 + 0] = thisPixel[0];
+			pixels[x2 + 1] = thisPixel[1];
+			pixels[x2 + 2] = thisPixel[2];
+			pixels[x2 + 3] = thisPixel[3];
 		}
 	}
 
-	Imf::RgbaOutputFile file(filename.c_str(), width, height, Imf::WRITE_RGBA);
-	file.setFrameBuffer(&pixels[0][0], 1, width);
-	file.writePixels(height);
+	auto out = ImageOutput::create(filename);
+	if (!out) return; //Error
+	ImageSpec spec(width, height, 4, TypeDesc::FLOAT);
+	out->open(filename, spec);
+	out->write_image(TypeDesc::FLOAT, pixels.data());
+	out->close();
 }
