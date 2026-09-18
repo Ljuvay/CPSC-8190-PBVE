@@ -5,8 +5,8 @@
 
 #include <OpenImageIO/imageio.h>
 
-#include "rayMarcher/rayMarcher.h"
-#include "scene/scene.h"
+#include "rayMarcher.h"
+#include "scene.h"
 #include "renderSettings.h"
 
 class Renderer

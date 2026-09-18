@@ -3,8 +3,8 @@
 
 #include <memory>
 
-#include "shapes/primitives.h"
-#include "shapes/operations.h"
+#include "primitives.h"
+#include "operations.h"
 #include "pbe.h"
 #include "renderSettings.h"
 

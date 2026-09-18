@@ -1,3 +1,3 @@
-#include "ray/ray.h"
+#include "ray.h"
 
 //Ray::Ray(const lux::Vector& origin, const lux::Vector& direction);

@@ -1,4 +1,4 @@
-#include "rayMarcher/rayMarcher.h"
+#include "rayMarcher.h"
 
 lux::Color RayMarcher::RayMarchOnePixel(const Ray& r, const lux::ScalarField& den, const lux::ColorField& Cm)
 {

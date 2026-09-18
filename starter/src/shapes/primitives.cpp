@@ -1,6 +1,6 @@
 #include <string>
 
-#include "shapes/primitives.h"
+#include "primitives.h"
 
 //#define M_PI 3.14159265
 

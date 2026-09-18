@@ -2,7 +2,7 @@
 #define RAYMARCHER_H
 
 #include "pbe.h"
-#include "ray/ray.h"
+#include "ray.h"
 
 class RayMarcher
 {

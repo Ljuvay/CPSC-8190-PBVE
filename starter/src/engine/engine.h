@@ -5,8 +5,8 @@
 #include <sstream>
 #include <iomanip>
 
-#include "scene/scene.h"
-#include "renderer/renderer.h"
+#include "scene.h"
+#include "renderer.h"
 #include "renderSettings.h"
 
 class Engine

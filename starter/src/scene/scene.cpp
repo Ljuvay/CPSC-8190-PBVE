@@ -1,4 +1,4 @@
-#include "scene/scene.h"
+#include "scene.h"
 
 const int DefaultFOV = 75;
 
@@ -121,7 +121,7 @@ void Scene::initCamera(const renderSettings& rS, const int frameNum)
 	const float totalDeg = 360.0 * rS.numRot;
 	const float DegPerFrame = totalDeg * ((float)frameNum / (float)rS.frameCount);
 
-	const float rot = DegPerFrame * M_PI / 180.0;
+	const float rot = (180.0 + DegPerFrame) * M_PI / 180.0;
 
 	lux::Vector target(0.0, rS.camH, 0.0);
 

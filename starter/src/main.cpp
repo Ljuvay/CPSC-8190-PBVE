@@ -5,7 +5,7 @@ Ray Marcher Entry Point
 
 */
 
-#include "engine/engine.h" //Shorten with makefile
+#include "engine.h"
 #include "renderSettings.h"
 
 renderSettings inputArgs(int argc, char** argv)
