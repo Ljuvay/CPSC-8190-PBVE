@@ -1,0 +1,8 @@
+# Visual Studio folders
+.vs/
+starter/vs/
+
+# Media files
+*.jpg
+*.exr
+*.mp4

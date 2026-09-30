@@ -19,6 +19,8 @@ struct renderSettings
 	float camR = 8.0; // Camera radius
 	float numRot = 1.0; // Number of rotations within frame count
 	float camH = -4.0; // Camera height
+	bool color = false; // Do/Don't use colored ray marcher
+	uint32_t gridRes = 128;
 };
 
 #endif // !RENDERSETTINGS_H

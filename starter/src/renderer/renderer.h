@@ -2,12 +2,16 @@
 #define RENDERER_H
 
 #include <omp.h>
+#include <memory>
+#include <string>
+#include <vector>
 
 #include <OpenImageIO/imageio.h>
 
 #include "rayMarcher.h"
 #include "scene.h"
 #include "renderSettings.h"
+#include "grid3d.h"
 
 class Renderer
 {
@@ -19,7 +23,7 @@ public:
 
 private:
 	Scene& g_Scene;
-	std::unique_ptr<RayMarcher> m_RayMarcher;
+	std::unique_ptr<RayMarcher> m_RayMarcher = nullptr;
 };
 
 #endif // !RENDERER_H

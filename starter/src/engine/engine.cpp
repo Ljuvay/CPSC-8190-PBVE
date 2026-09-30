@@ -5,9 +5,9 @@ void Engine::init(const renderSettings& rS)
 {
 	std::cout << "Engine Initializing\n";
 	g_scene = std::make_unique<Scene>();
-	m_renderer = std::make_unique<Renderer>(*g_scene);
-
 	g_scene->init(rS);
+
+	m_renderer = std::make_unique<Renderer>(*g_scene);
 	m_renderer->init(rS);
 	std::cout << "Initialization Done\n";
 }
@@ -20,7 +20,7 @@ void Engine::run(const renderSettings& rS)
 		g_scene->update();
 
 		std::ostringstream frameName;
-		frameName << "Dckauff_1" << "." << std::setw(4) << std::setfill('0') << currFrame << ".exr";
+		frameName << "Dckauff_Bunny" << "." << std::setw(4) << std::setfill('0') << currFrame << ".exr";
 
 		m_renderer->RenderFrame(rS.width, rS.height, frameName.str());
 	}

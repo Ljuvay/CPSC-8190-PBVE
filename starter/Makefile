@@ -15,15 +15,15 @@ AFILES = $(OFILES)
 ROOTDIR = .
 LIB = -L$(ROOTDIR)/lib -lstarter  -lm 
 
-CXX = g++ -shared -g -O2 -fPIC -fopenmp -fopenmp -std=c++14
+CXX = g++ -shared -g -O2 -fPIC -fopenmp -fopenmp -std=c++17
 
-SWIGCXX = g++ -shared -g -O2 -fPIC -fopenmp -fopenmp -std=c++14
+SWIGCXX = g++ -shared -g -O2 -fPIC -fopenmp -fopenmp -std=c++17
 
 PYTHONINCLUDE = -I/usr/include/python3.8
 
 SWIGEXEC = swig4.0
 
-INCLUDES = -I ./include/ -Isrc -Isrc/engine -Isrc/ray -Isrc/rayMarcher -Isrc/renderer -Isrc/scene -Isrc/shapes $(PYTHONINCLUDE)  
+INCLUDES = -I ./include/ -Isrc -Isrc/engine -Isrc/ray -Isrc/rayMarcher -Isrc/renderer -Isrc/scene -Isrc/shapes -Isrc/grid -Isrc/levelSet -Isrc/objects $(PYTHONINCLUDE)  
 
 all: $(AFILES) 
 	ar rv ./lib/libstarter.a $?
@@ -39,7 +39,7 @@ genswig:	swig/bishop.i	$(OFILES)
 	$(SWIGCXX) -c swig/bishop_wrap.cxx  $(INCLUDES) -o swig/bishop_wrap.o
 	$(SWIGCXX) swig/bishop_wrap.o $(LIB) -o swig/_bishop.so
 
-MAINCXX = g++ -g -O2 -fopenmp -std=c++14
+MAINCXX = g++ -g -O2 -fopenmp -std=c++17
 SRCS = $(shell find src -name '*.cpp')
 MAINOUT = render
 EXTRAFLAGS = $(shell pkg-config --cflags OpenImageIO) -lOpenImageIO -lOpenImageIO_Util

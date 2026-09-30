@@ -4,11 +4,86 @@ const int DefaultFOV = 75;
 
 void Scene::init(const renderSettings& rS)
 {
+	m_lights = std::make_shared<std::vector<light>>();
 	g_Camera = std::make_shared<lux::Camera>();
 	m_settings = rS;
 	m_currentFrame = 0;
 	initCamera(rS, m_currentFrame);
 
+	light keyLight{ lux::Vector(15.0f,0.0f, 0.0f), lux::Color(1.0f,0.1f,0.1f,1.0f), nullptr };
+	light rimLight{ lux::Vector(-15.0f, 0.0f, 0.0f), lux::Color(0.1f, 0.1f, 1.0f, 1.0f), nullptr };
+	light fillLight{ lux::Vector(0.0f, 15.0f, 0.0f), lux::Color(0.1f, 0.5f, 0.1f, 1.0f), nullptr };
+	m_lights->push_back(std::move(keyLight));
+	m_lights->push_back(std::move(rimLight));
+	m_lights->push_back(std::move(fillLight));
+
+	Mesh bunnyMesh = fileLoader::loadObj("models/bunny/bunny_fixed.obj");
+	auto bunnyVol = levelSet::fromMesh(bunnyMesh, 3, rS.gridRes);
+
+	expandBounds(bunnyVol->getLLC() - lux::Vector(1.0f,1.0f,1.0f));
+	expandBounds(bunnyVol->getURC() + lux::Vector(1.0f,1.0f,1.0f));
+	std::cout << "LLC: " << LLC.X() << " " << LLC.Y() << " " << LLC.Z() << "\nURC: " << URC.X() << " " << URC.Y() << " " << URC.Z() << std::endl;
+
+	auto density = new ClampVolume(
+		new DivideField<float>(
+			std::shared_ptr<lux::Volume<float>>(bunnyVol),
+			std::shared_ptr<lux::Volume<float>>(new lux::ConstantVolume(1.5f))),
+		0.0f, 1.0f);
+
+	m_density = lux::ScalarField(density);
+	lux::ColorField Yellow(new lux::ConstantColor(lux::Color(0.85, 0.75, 0.7, 1.0)));
+	m_color = Yellow;
+
+	/*
+	std::pair<lux::ScalarField, lux::ColorField> Humanoid = myHumanoid();
+	m_density = Humanoid.first;
+	m_color = Humanoid.second;
+	*/
+}
+
+void Scene::update()
+{
+	initCamera(m_settings, m_currentFrame);
+	m_currentFrame++;
+}
+
+void Scene::initCamera(const renderSettings& rS, const int frameNum)
+{
+	const float totalDeg = 360.0 * rS.numRot;
+	const float DegPerFrame = totalDeg * ((float)frameNum / (float)rS.frameCount);
+
+	const float rot = (180.0 + DegPerFrame) * M_PI / 180.0;
+
+	lux::Vector target(0.0, rS.camH, 0.0);
+
+	lux::Vector eye(
+		target.X() + rS.camR * sin(rot),
+		target.Y(),
+		target.Z() + rS.camR * cos(rot)
+	);
+
+	lux::Vector curView = (target - eye).unitvector();
+	lux::Vector upVec(0.0, 1.0, 0.0);
+
+	g_Camera->setEyeViewUp(eye, curView, upVec);
+	g_Camera->setFov(DefaultFOV);
+	g_Camera->setAspectRatio((float)rS.width / (float)rS.height);
+	g_Camera->setNearPlane((float)rS.sNear);
+	g_Camera->setFarPlane((float)rS.sFar);
+}
+
+void Scene::expandBounds(const lux::Vector& P)
+{
+	LLC = lux::Vector(std::min(LLC.X(), P.X()),
+		std::min(LLC.Y(), P.Y()),
+		std::min(LLC.Z(), P.Z()));
+	URC = lux::Vector(std::max(URC.X(), P.X()),
+		std::max(LLC.Y(), P.Y()),
+		std::max(LLC.Y(), P.Y()));
+}
+
+std::pair<lux::ScalarField, lux::ColorField> Scene::myHumanoid()
+{
 	//Head
 	auto head = new lux::SphereVolume(lux::Vector(0.0, -2.0, 0.0), 1.0);
 	//Left Eye
@@ -27,7 +102,7 @@ void Scene::init(const renderSettings& rS)
 	auto eye2Final = new CutoutVolume(eye2, eye2Move);
 
 	auto bothEyes = new UnionVolume(new MaskVolume(eye1Final), new MaskVolume(eye2Final));
-	
+
 	//Mouth
 	auto mouthTorus = new TorusVolume(lux::Vector(0.0, -2.3, -0.95), lux::Vector(0.0, 0.0, 1.0), 0.24, 0.06);
 	auto mouthCutPlane = new PlaneVolume(lux::Vector(0.0, -1.0, 0.0), -2.3);
@@ -70,7 +145,7 @@ void Scene::init(const renderSettings& rS)
 	auto legR = new UnionVolume(hipR, new UnionVolume(thighR, new UnionVolume(kneeR, new UnionVolume(shinR, footR))));
 
 	// Accessories for rest of primitives
-	
+
 	auto staffShaft = new EllipseVolume(lux::Vector(1.3, -4.5, -0.5), lux::Vector(0.0, 1.0, 0.0), 2.5, 0.05);
 
 	auto orbPos = lux::Vector(1.3, -1.85, -0.5);
@@ -99,7 +174,7 @@ void Scene::init(const renderSettings& rS)
 
 	auto fullBody = new UnionVolume(fullHead, new UnionVolume(body, staff));
 
-	m_density = lux::ScalarField(fullBody);
+	lux::ScalarField this_density = lux::ScalarField(fullBody); // Changed from m_density = ...
 
 	//Colors
 	lux::ColorField Yellow(new lux::ConstantColor(lux::Color(0.85, 0.75, 0.0, 1.0)));
@@ -107,36 +182,11 @@ void Scene::init(const renderSettings& rS)
 	lux::ColorField Teal(new lux::ConstantColor(lux::Color(0.2, 0.7, 0.65, 1.0)));
 	auto skinShapes = new UnionVolume(head, fullBody);
 	auto featuresDecorations = new SelectColor(faceFeatures, staff, Black, Teal);
-	m_color = new SelectColor(skinShapes, new UnionVolume(faceFeatures, staff), Yellow, featuresDecorations);
-}
+	lux::ColorField this_color = new SelectColor(skinShapes, new UnionVolume(faceFeatures, staff), Yellow, featuresDecorations); // Changed from m_color = ...
 
-void Scene::update()
-{
-	initCamera(m_settings, m_currentFrame);
-	m_currentFrame++;
-}
+	std::pair<lux::ScalarField, lux::ColorField> humanoid;
+	humanoid.first = this_density;
+	humanoid.second = this_color;
 
-void Scene::initCamera(const renderSettings& rS, const int frameNum)
-{
-	const float totalDeg = 360.0 * rS.numRot;
-	const float DegPerFrame = totalDeg * ((float)frameNum / (float)rS.frameCount);
-
-	const float rot = (180.0 + DegPerFrame) * M_PI / 180.0;
-
-	lux::Vector target(0.0, rS.camH, 0.0);
-
-	lux::Vector eye(
-		target.X() + rS.camR * sin(rot),
-		target.Y(),
-		target.Z() + rS.camR * cos(rot)
-	);
-
-	lux::Vector curView = (target - eye).unitvector();
-	lux::Vector upVec(0.0, 1.0, 0.0);
-
-	g_Camera->setEyeViewUp(eye, curView, upVec);
-	g_Camera->setFov(DefaultFOV);
-	g_Camera->setAspectRatio((float)rS.width / (float)rS.height);
-	g_Camera->setNearPlane((float)rS.sNear);
-	g_Camera->setFarPlane((float)rS.sFar);
+	return humanoid;
 }

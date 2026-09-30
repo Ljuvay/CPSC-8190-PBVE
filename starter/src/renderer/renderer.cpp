@@ -4,7 +4,16 @@ OIIO_NAMESPACE_USING
 
 void Renderer::init(const renderSettings& rS)
 {
-	m_RayMarcher = std::make_unique<RayMarcher>(rS.sNear, rS.sFar, rS.kappa, rS.deltaS, rS.Tmin);
+	if(!rS.color)
+		m_RayMarcher = std::make_unique<RayMarcher>(rS.sNear, rS.sFar, rS.kappa, rS.deltaS, rS.Tmin);
+	else
+	{
+		for (light& l : *g_Scene.getLights())
+		{
+			l.dsm = std::make_unique<ScalarGrid3D>(DSM::buildDSM(g_Scene.getDensityField(), rS.deltaS, g_Scene.getLLC(), g_Scene.getURC(), rS.gridRes, l.pos));
+		}
+		m_RayMarcher = std::make_unique<ColoredRayMarcher>(rS.sNear, rS.sFar, rS.kappa, rS.deltaS, rS.Tmin, g_Scene.getLLC(), g_Scene.getURC(), rS.gridRes, g_Scene.getLights());
+	}
 }
 
 void Renderer::RenderFrame(int width, int height, const std::string& filename)
