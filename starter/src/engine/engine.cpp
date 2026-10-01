@@ -16,13 +16,18 @@ void Engine::run(const renderSettings& rS)
 {
 	std::cout << "Render Starting\n";
 	for (int currFrame = 0; currFrame < rS.frameCount; currFrame++) {
+		auto frameStart = std::chrono::high_resolution_clock::now();
 		std::cout << "Rendering Frame " << currFrame << std::endl;
 		g_scene->update();
 
 		std::ostringstream frameName;
 		frameName << "Dckauff_Bunny" << "." << std::setw(4) << std::setfill('0') << currFrame << ".exr";
 
-		m_renderer->RenderFrame(rS.width, rS.height, frameName.str());
+		m_renderer->RenderFrame(rS, frameName.str());
+		auto frameEnd = std::chrono::high_resolution_clock::now();
+		auto duration_min = std::chrono::duration_cast<std::chrono::minutes>(frameEnd - frameStart).count();
+		auto duration_milli = std::chrono::duration_cast<std::chrono::milliseconds>(frameEnd - frameStart).count();
+		std::cout << "Frame time was: " << duration_min << " minutes / " << duration_milli << " milliseconds\n";
 	}
 	std::cout << "Render Finished\n";
 }

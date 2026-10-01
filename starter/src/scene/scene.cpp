@@ -10,9 +10,9 @@ void Scene::init(const renderSettings& rS)
 	m_currentFrame = 0;
 	initCamera(rS, m_currentFrame);
 
-	light keyLight{ lux::Vector(15.0f,0.0f, 0.0f), lux::Color(1.0f,0.1f,0.1f,1.0f), nullptr };
-	light rimLight{ lux::Vector(-15.0f, 0.0f, 0.0f), lux::Color(0.1f, 0.1f, 1.0f, 1.0f), nullptr };
-	light fillLight{ lux::Vector(0.0f, 15.0f, 0.0f), lux::Color(0.1f, 0.5f, 0.1f, 1.0f), nullptr };
+	light keyLight{ lux::Vector(3.0f,0.0f, 0.0f), lux::Color(1.0f,0.1f,0.1f,1.0f), nullptr, lightType::KEY };
+	light rimLight{ lux::Vector(-3.0f, 0.0f, 0.0f), lux::Color(0.1f, 0.1f, 1.0f, 1.0f), nullptr, lightType::RIM };
+	light fillLight{ lux::Vector(0.0f, 3.0f, 0.0f), lux::Color(0.1f, 0.5f, 0.1f, 1.0f), nullptr, lightType::FILL };
 	m_lights->push_back(std::move(keyLight));
 	m_lights->push_back(std::move(rimLight));
 	m_lights->push_back(std::move(fillLight));
@@ -27,11 +27,11 @@ void Scene::init(const renderSettings& rS)
 	auto density = new ClampVolume(
 		new DivideField<float>(
 			std::shared_ptr<lux::Volume<float>>(bunnyVol),
-			std::shared_ptr<lux::Volume<float>>(new lux::ConstantVolume(1.5f))),
+			std::shared_ptr<lux::Volume<float>>(new lux::ConstantVolume(0.1f))),
 		0.0f, 1.0f);
 
 	m_density = lux::ScalarField(density);
-	lux::ColorField Yellow(new lux::ConstantColor(lux::Color(0.85, 0.75, 0.7, 1.0)));
+	lux::ColorField Yellow(new lux::ConstantColor(lux::Color(1.0, 1.0, 1.0, 1.0)));
 	m_color = Yellow;
 
 	/*
@@ -61,6 +61,15 @@ void Scene::initCamera(const renderSettings& rS, const int frameNum)
 		target.Y(),
 		target.Z() + rS.camR * cos(rot)
 	);
+
+	for (light& lt : *m_lights)
+	{
+		if (lt.type == lightType::RIM) {
+			lt.pos[0] = target.X() - rS.camR * sin(rot);
+			lt.pos[1] = target.Y();
+			lt.pos[2] = target.Z() - rS.camR * cos(rot);
+		}
+	}
 
 	lux::Vector curView = (target - eye).unitvector();
 	lux::Vector upVec(0.0, 1.0, 0.0);

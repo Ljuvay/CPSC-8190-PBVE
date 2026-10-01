@@ -39,8 +39,7 @@ lux::Color ColoredRayMarcher::RayMarchOnePixel(const Ray& r, const lux::ScalarFi
 
 			lux::Color Clights(0.0f, 0.0f, 0.0f, 1.0f);
 			for (const light& l : *m_lights) {
-				float depth = std::max(0.0f, l.dsm->eval(X));
-				float TL = exp(-kappa * depth);
+				float TL = exp(-kappa * l.dsm->eval(X));
 				Clights += l.color * TL;
 			}
 			L += Cm->eval(X) * Clights * (1 - dT) * T / kappa;
@@ -57,6 +56,7 @@ namespace DSM
 {
 	ScalarGrid3D buildDSM(const lux::ScalarField& den, const float deltaS, const lux::Vector& LLC, const lux::Vector& URC, const uint32_t gridRes, const lux::Vector& lightPos)
 	{
+		std::cout << "Building a DSM at Pos: " << lightPos.X() << " " << lightPos.Y() << " " << lightPos.Z() << std::endl;
 		//Light emitted a Xl
 	//must travel to the ray march point x
 	//nl = (Xl-x)/mag(Xl-x)
@@ -92,6 +92,7 @@ namespace DSM
 					}
 					RayMarchGrid.set(i, j, k, arg);
 				}
+		std::cout << "DSM DONE\n";
 		return RayMarchGrid;
 	}
 }
