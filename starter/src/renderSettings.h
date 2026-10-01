@@ -11,6 +11,9 @@ struct renderSettings
 	int width = 800; // Screen width
 	int height = 600; // Screen height
 	int frameCount = 120; // Number of frames
+
+	uint32_t gridRes = 128;
+
 	float kappa = 4.0f; 
 	float deltaS = 0.01f;
 	float sNear = 0.1f;
@@ -19,8 +22,8 @@ struct renderSettings
 	float camR = 8.0; // Camera radius
 	float numRot = 1.0; // Number of rotations within frame count
 	float camH = -4.0; // Camera height
+
 	bool color = false; // Do/Don't use colored ray marcher
-	uint32_t gridRes = 128;
 };
 
 #endif // !RENDERSETTINGS_H
