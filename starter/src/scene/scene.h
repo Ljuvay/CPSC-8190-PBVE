@@ -27,7 +27,7 @@ public:
 
 	const lux::Vector& getLLC() const { return LLC; }
 	const lux::Vector& getURC() const { return URC; }
-	const std::shared_ptr<std::vector<light>> getLights() const { return m_lights; }
+	std::shared_ptr<std::vector<light>> getLights() const { return m_lights; }
 
 private:
 	void initCamera(const renderSettings& rS, const int frameNum);

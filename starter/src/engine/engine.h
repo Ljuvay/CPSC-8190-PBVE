@@ -4,6 +4,7 @@
 #include <memory>
 #include <sstream>
 #include <iomanip>
+#include <chrono>
 
 #include "scene.h"
 #include "renderer.h"

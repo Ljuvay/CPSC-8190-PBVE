@@ -225,6 +225,7 @@ namespace levelSet
 {
 	GriddedVolume<float>* fromMesh(const Mesh& mesh, float bandwidth, uint16_t resolution)
 	{
+		std::cout << "Building levelset\n";
 		// Create triangles
 		struct triangle
 		{
@@ -363,6 +364,7 @@ namespace levelSet
 					grid->set(i, j, k, (nHits % 2 == 1) ? v : -v);
 				}
 			}
+		std::cout << "levelset done\n";
 		return new GriddedVolume<float>(grid);
 	}
 }

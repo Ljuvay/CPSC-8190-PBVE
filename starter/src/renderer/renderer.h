@@ -19,7 +19,7 @@ public:
 	Renderer(Scene& scene) :
 		g_Scene(scene) {}
 	void init(const renderSettings& rS);
-	void RenderFrame(int width, int height, const std::string& filename);
+	void RenderFrame(const renderSettings& rS, const std::string& filename);
 
 private:
 	Scene& g_Scene;
