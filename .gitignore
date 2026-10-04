@@ -1,6 +1,7 @@
 # Visual Studio folders
 .vs/
 starter/vs/
+starter/.vs
 
 # Media files
 *.jpg

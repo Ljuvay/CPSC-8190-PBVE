@@ -1,5 +1,5 @@
-// Starter files simplified includes
 #pragma once
+// Starter files simplified includes
 
 #include "Camera.h"
 #include "CmdLineFind.h"

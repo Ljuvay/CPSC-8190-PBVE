@@ -12,6 +12,8 @@
 #include "scene.h"
 #include "renderSettings.h"
 #include "grid3d.h"
+#include "uTypes.h"
+#include "pbe.h"
 
 class Renderer
 {

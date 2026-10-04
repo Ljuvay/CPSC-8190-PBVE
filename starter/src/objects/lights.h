@@ -18,6 +18,7 @@ struct light
 	lux::Vector pos;
 	lux::Color color;
 	std::unique_ptr<ScalarGrid3D> dsm;
+	float intensity;
 	lightType type;
 };
 

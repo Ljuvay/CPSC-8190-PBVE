@@ -11,9 +11,9 @@ void Renderer::init(const renderSettings& rS)
 		for (light& l : *g_Scene.getLights())
 		{
 			if(l.type != lightType::RIM)
-				l.dsm = std::make_unique<ScalarGrid3D>(DSM::buildDSM(g_Scene.getDensityField(), rS.deltaS, g_Scene.getLLC(), g_Scene.getURC(), rS.gridRes, l.pos));
+				l.dsm = std::make_unique<ScalarGrid3D>(UTIL::DSM::buildDSM(g_Scene.getDensityField(), rS.deltaS, g_Scene.getLLC(), g_Scene.getURC(), rS.dsmRes, l.pos));
 		}
-		m_RayMarcher = std::make_unique<ColoredRayMarcher>(rS.sNear, rS.sFar, rS.kappa, rS.deltaS, rS.Tmin, g_Scene.getLLC(), g_Scene.getURC(), rS.gridRes, g_Scene.getLights());
+		m_RayMarcher = std::make_unique<ColoredRayMarcher>(rS.sNear, rS.sFar, rS.kappa, rS.skappa, rS.deltaS, rS.Tmin, g_Scene.getLLC(), g_Scene.getURC(), rS.gridRes, g_Scene.getLights());
 	}
 }
 
@@ -29,7 +29,7 @@ void Renderer::RenderFrame(const renderSettings& rS, const std::string& filename
 	{
 		if (l.type == lightType::RIM)
 		{
-			l.dsm = std::make_unique<ScalarGrid3D>(DSM::buildDSM(g_Scene.getDensityField(), rS.deltaS, g_Scene.getLLC(), g_Scene.getURC(), rS.gridRes, l.pos));
+			l.dsm = std::make_unique<ScalarGrid3D>(UTIL::DSM::buildDSM(g_Scene.getDensityField(), rS.deltaS, g_Scene.getLLC(), g_Scene.getURC(), rS.dsmRes, l.pos));
 		}
 	}
 

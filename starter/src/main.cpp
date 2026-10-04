@@ -17,6 +17,7 @@ renderSettings inputArgs(int argc, char** argv)
 		if (input == "-w") rSettings.width = std::atoi(argv[++i]);
 		else if (input == "-h") rSettings.height = std::atoi(argv[++i]);
 		else if (input == "-kappa") rSettings.kappa = std::atof(argv[++i]);
+		else if (input == "-skappa") rSettings.skappa = std::atof(argv[++i]);
 		else if (input == "-ds") rSettings.deltaS = std::atof(argv[++i]);
 		else if (input == "-frames") rSettings.frameCount = std::atoi(argv[++i]);
 		else if (input == "-Tmin") rSettings.Tmin = std::atof(argv[++i]);
@@ -27,6 +28,7 @@ renderSettings inputArgs(int argc, char** argv)
 		else if (input == "-camH") rSettings.camH = std::atof(argv[++i]);
 		else if (input == "-color") rSettings.color = (std::atoi(argv[++i]) != 0);
 		else if (input == "-gRes") rSettings.gridRes = std::atoi(argv[++i]);
+		else if (input == "-sRes") rSettings.dsmRes = std::atoi(argv[++i]);
 		else std::cout << input << " is not a valid parameter\n";
 	}
 	return rSettings;
