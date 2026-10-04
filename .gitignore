@@ -1,9 +1,5 @@
-# Visual Studio folders
-.vs/
-starter/vs/
-starter/.vs
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
 
-# Media files
-*.jpg
-*.exr
-*.mp4
+/starter/Renders/ForFunAndTesting
