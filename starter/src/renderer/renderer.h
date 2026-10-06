@@ -20,11 +20,12 @@ class Renderer
 public:
 	Renderer(Scene& scene) :
 		g_Scene(scene) {}
-	void init(const renderSettings& rS);
-	void RenderFrame(const renderSettings& rS, const std::string& filename);
+	void init(std::shared_ptr<renderSettings> rS);
+	void RenderFrame(const std::string& filename);
 
 private:
 	Scene& g_Scene;
+	std::shared_ptr<renderSettings> m_renderSettings = nullptr;
 	std::unique_ptr<RayMarcher> m_RayMarcher = nullptr;
 };
 

@@ -1,0 +1,8 @@
+.vs/
+starter/vs/
+starter/.vs/
+
+*.jpg
+*.mp4
+*.png
+*.exr

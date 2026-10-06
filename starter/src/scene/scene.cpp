@@ -2,13 +2,13 @@
 
 constexpr int DefaultFOV = 75;
 
-void Scene::init(const renderSettings& rS)
+void Scene::init(std::shared_ptr<renderSettings> rS)
 {
 	m_lights = std::make_shared<std::vector<light>>();
 	g_Camera = std::make_shared<lux::Camera>();
 	m_settings = rS;
 	m_currentFrame = 0;
-	initCamera(rS, m_currentFrame);
+	initCamera(m_currentFrame);
 
 	light keyLight{ lux::Vector(1.0f,5.0f, 1.0f), lux::Color(0.3f,0.03f,0.03f,0.0f), nullptr, 0.3, lightType::KEY };
 	light rimLight{ lux::Vector(-7.0f, 0.0f, 0.0f), lux::Color(0.03f, 0.03f, 0.3f, 0.0f), nullptr,0.2, lightType::RIM };
@@ -18,9 +18,9 @@ void Scene::init(const renderSettings& rS)
 	m_lights->push_back(std::move(fillLight));
 	
 	Mesh bunnyMesh = UTIL::OBJ::loadObj("models/bunny/bunnytranslate.obj");
-	auto bunnyVol = UTIL::LEVELSET::fromMesh(bunnyMesh, 3, rS.gridRes);
+	auto bunnyVol = UTIL::LEVELSET::fromMesh(bunnyMesh, 3, m_settings->gridRes);
 	Mesh AjaxMesh = UTIL::OBJ::loadObj("models/ajax/ajaxtranslate.obj");
-	auto ajaxVol = UTIL::LEVELSET::fromMesh(AjaxMesh, 3, rS.gridRes);
+	auto ajaxVol = UTIL::LEVELSET::fromMesh(AjaxMesh, 3, m_settings->gridRes);
 
 	auto bunnyDensity = new ClampVolume(
 		new DivideField<float>(
@@ -48,7 +48,7 @@ void Scene::init(const renderSettings& rS)
 	expandBounds(ajaxVol->getURC() + lux::Vector(1.0f, 1.0f, 1.0f));
 	expandBounds(bunnyVol->getLLC() - lux::Vector(1.0f, 1.0f, 1.0f));
 	expandBounds(bunnyVol->getURC() + lux::Vector(1.0f, 1.0f, 1.0f));
-	m_scalarGrid = std::make_shared<ScalarGrid3D>(LLC, URC, rS.gridRes, rS.gridRes, rS.gridRes, -1e8);
+	m_scalarGrid = std::make_shared<ScalarGrid3D>(LLC, URC, m_settings->gridRes, m_settings->gridRes, m_settings->gridRes, -1e8);
 	StampIt(*m_scalarGrid, *density, stampOps::REPLACE);
 
 	auto gridVolume = new GriddedVolume<float>(m_scalarGrid.get());
@@ -74,31 +74,31 @@ void Scene::init(const renderSettings& rS)
 
 void Scene::update()
 {
-	initCamera(m_settings, m_currentFrame);
+	initCamera(m_currentFrame);
 	m_currentFrame++;
 }
 
-void Scene::initCamera(const renderSettings& rS, const int frameNum)
+void Scene::initCamera(const int frameNum)
 {
-	const float totalDeg = 360.0 * rS.numRot;
-	const float DegPerFrame = totalDeg * ((float)frameNum / (float)rS.frameCount);
+	const float totalDeg = 360.0 * m_settings->numRot;
+	const float DegPerFrame = totalDeg * ((float)frameNum / (float)m_settings->frameCount);
 
 	const float rot = (180.0 + DegPerFrame) * M_PI / 180.0;
 
-	lux::Vector target(0.0, rS.camH, 0.0);
+	lux::Vector target(0.0, m_settings->camH, 0.0);
 
 	lux::Vector eye(
-		target.X() + rS.camR * sin(rot),
+		target.X() + m_settings->camR * sin(rot),
 		target.Y(),
-		target.Z() + rS.camR * cos(rot)
+		target.Z() + m_settings->camR * cos(rot)
 	);
 
 	for (light& lt : *m_lights)
 	{
 		if (lt.type == lightType::RIM) {
-			lt.pos[0] = target.X() - rS.camR * sin(rot);
+			lt.pos[0] = target.X() - m_settings->camR * sin(rot);
 			lt.pos[1] = target.Y();
-			lt.pos[2] = target.Z() - rS.camR * cos(rot);
+			lt.pos[2] = target.Z() - m_settings->camR * cos(rot);
 		}
 	}
 
@@ -107,9 +107,9 @@ void Scene::initCamera(const renderSettings& rS, const int frameNum)
 
 	g_Camera->setEyeViewUp(eye, curView, upVec);
 	g_Camera->setFov(DefaultFOV);
-	g_Camera->setAspectRatio((float)rS.width / (float)rS.height);
-	g_Camera->setNearPlane((float)rS.sNear);
-	g_Camera->setFarPlane((float)rS.sFar);
+	g_Camera->setAspectRatio((float)m_settings->width / (float)m_settings->height);
+	g_Camera->setNearPlane((float)m_settings->sNear);
+	g_Camera->setFarPlane((float)m_settings->sFar);
 }
 
 void Scene::expandBounds(const lux::Vector& P)

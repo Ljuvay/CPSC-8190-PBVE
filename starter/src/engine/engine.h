@@ -18,6 +18,7 @@ public:
 	void cleanup();
 
 private:
+	std::shared_ptr<renderSettings> m_renderSettings;
 	std::unique_ptr<Scene> g_scene;
 	std::unique_ptr<Renderer> m_renderer;
 };

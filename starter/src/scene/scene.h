@@ -18,7 +18,7 @@
 class Scene
 {
 public:
-	void init(const renderSettings& rS);
+	void init(std::shared_ptr<renderSettings> rS);
 	void update();
 
 	void expandBounds(const lux::Vector& P);
@@ -30,9 +30,9 @@ public:
 	const lux::Vector& getLLC() const { return LLC; }
 	const lux::Vector& getURC() const { return URC; }
 private:
-	void initCamera(const renderSettings& rS, const int frameNum);
+	void initCamera(const int frameNum);
 
-	renderSettings m_settings;
+	std::shared_ptr<renderSettings> m_settings;
 
 	std::pair<lux::ScalarField, lux::ColorField> myHumanoid();
 	std::pair<lux::ScalarField, lux::ColorField> m_Humanoid;
