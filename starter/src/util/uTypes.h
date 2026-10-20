@@ -5,3 +5,4 @@
 #include "LevelSet.h"
 #include "objParser.h"
 #include "geom.h"
+#include "noise.h"

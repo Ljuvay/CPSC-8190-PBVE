@@ -22,7 +22,7 @@ void Engine::run(const renderSettings& rS)
 		g_scene->update();
 
 		std::ostringstream frameName;
-		frameName << "Dckauff_Ajax" << "." << std::setw(4) << std::setfill('0') << currFrame << ".exr";
+		frameName << rS.fileOut << "." << std::setw(4) << std::setfill('0') << currFrame << ".exr";
 
 		m_renderer->RenderFrame(frameName.str());
 		auto frameEnd = std::chrono::high_resolution_clock::now();

@@ -31,9 +31,12 @@ struct renderSettings
 			else if (input == "-color") this->color = (std::atoi(argv[++i]) != 0);
 			else if (input == "-gRes") this->gridRes = std::atoi(argv[++i]);
 			else if (input == "-sRes") this->dsmRes = std::atoi(argv[++i]);
+			else if (input == "-fOut") this->fileOut = argv[++i];
 			else std::cout << input << " is not a valid parameter\n";
 		}
 	}
+
+	std::string fileOut = "test";
 
 	int width = 800; // Screen width
 	int height = 600; // Screen height
@@ -50,7 +53,7 @@ struct renderSettings
 	float Tmin = 0.01f;
 	float camR = 8.0; // Camera radius
 	float numRot = 1.0; // Number of rotations within frame count
-	float camH = -4.0; // Camera height
+	float camH = 0.0; // Camera height
 
 	bool color = false; // Do/Don't use colored ray marcher
 };

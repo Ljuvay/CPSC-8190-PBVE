@@ -62,14 +62,32 @@ namespace UTIL
 			double No = std::floor(NoC);
 			double alpha = NoC - No;
 
-			double outerTerm = (1 - roughness) / (1 - pow(roughness, NoC));
-			double noise = 0;
-			for (int i = 0; i < (int)No - 1; i++)
+			double outerTerm;
+			if (roughness == 1.0f) { outerTerm = 1.0 / NoC; }
+			else { outerTerm = (1.0 - roughness) / (1.0 - std::pow(roughness, NoC)); }
+			double noise = 0.0;
+			for (int i = 0; i < (int)No; ++i)
 			{
-				noise += (pow(roughness, (double)i) * perlin(frequency * pow(fjump, (double)i)  * (V - Vt)))
-					+ (alpha * pow(roughness, NoC - 1) * perlin(frequency * pow(fjump, NoC - 1) * (V - Vt)));
+				noise += (std::pow(roughness, i) * perlin(frequency * std::pow(fjump, i) * (V - Vt)));
+			}
+			if (alpha > 0.0)
+			{
+				noise += (alpha * std::pow(roughness, NoC - 1) * perlin(frequency * std::pow(fjump, NoC - 1) * (V - Vt)));
 			}
 			return outerTerm * noise;
 		}
 	}
+}
+
+NoiseVolume::NoiseVolume(const UTIL::NOISE::noiseParam& params) :
+	settings(params) {}
+
+const float NoiseVolume::eval(const lux::Vector& P) const
+{
+	return UTIL::NOISE::FSPerlin(P, settings.translate, settings.roughness, settings.octaves, settings.frequency, settings.fjump);
+}
+
+const lux::Vector NoiseVolume::grad(const lux::Vector& P) const
+{
+	return lux::Vector(0.0, 0.0, 0.0);
 }

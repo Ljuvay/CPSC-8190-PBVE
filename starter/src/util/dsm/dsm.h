@@ -4,6 +4,7 @@
 #include <vector>
 #include <cmath>
 #include <cstdint>
+#include <omp.h>
 
 #include "grid3d.h"
 #include "pbe.h"

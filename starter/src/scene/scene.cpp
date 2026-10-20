@@ -8,73 +8,94 @@ void Scene::init(std::shared_ptr<renderSettings> rS)
 	g_Camera = std::make_shared<lux::Camera>();
 	m_settings = rS;
 	m_currentFrame = 0;
+	m_hasNoise = true;
 	initCamera(m_currentFrame);
-
-	light keyLight{ lux::Vector(1.0f,5.0f, 1.0f), lux::Color(0.3f,0.03f,0.03f,0.0f), nullptr, 0.3, lightType::KEY };
-	light rimLight{ lux::Vector(-7.0f, 0.0f, 0.0f), lux::Color(0.03f, 0.03f, 0.3f, 0.0f), nullptr,0.2, lightType::RIM };
-	light fillLight{ lux::Vector(0.0f, -8.0f, 0.0f), lux::Color(0.03f, 0.17f, 0.03f, 0.0f), nullptr,0.1, lightType::FILL };
-	m_lights->push_back(std::move(keyLight));
-	m_lights->push_back(std::move(rimLight));
-	m_lights->push_back(std::move(fillLight));
 	
-	Mesh bunnyMesh = UTIL::OBJ::loadObj("models/bunny/bunnytranslate.obj");
-	auto bunnyVol = UTIL::LEVELSET::fromMesh(bunnyMesh, 3, m_settings->gridRes);
-	Mesh AjaxMesh = UTIL::OBJ::loadObj("models/ajax/ajaxtranslate.obj");
-	auto ajaxVol = UTIL::LEVELSET::fromMesh(AjaxMesh, 3, m_settings->gridRes);
+	light keyLight{ lux::Vector(0.0f,3.0f, 0.0f), lux::Color(0.3f,0.03f,0.03f,0.0f), nullptr, 0.3, lightType::KEY };
+	light backLight{ lux::Vector(0.0f,0.0f, 3.0f), lux::Color(0.03f,0.03f,0.3f,0.0f), nullptr, 0.2, lightType::KEY };
+	light fillLight{ lux::Vector(0.0f, -3.0f, 0.0f), lux::Color(0.03f, 0.17f, 0.03f, 0.0f), nullptr,0.1, lightType::FILL };
+	m_lights->push_back(std::move(keyLight));
+	m_lights->push_back(std::move(backLight));
+	m_lights->push_back(std::move(fillLight));
 
-	auto bunnyDensity = new ClampVolume(
-		new DivideField<float>(
-			std::shared_ptr<lux::Volume<float>>(bunnyVol),
-			std::shared_ptr<lux::Volume<float>>(new lux::ConstantVolume(0.01f))),
-		0.0f, 1.0f);
+	auto nsettings = UTIL::NOISE::noiseParam();
+	nsettings.octaves = 1.0;
+	nsettings.fjump = 1.0;
+	nsettings.frequency = 1.0;
+	nsettings.roughness = 0.5;
+	float fade = 0.5;
+	float radius = 2.5;
+	//auto nVol = new NoiseVolume(nsettings);
+	auto nVol = std::make_shared<pyroWedge>(nsettings, lux::Vector(0.0,0.0,0.0), radius, 1.0, 1.2);
+	m_nWedges.push_back(nVol);
 
-	auto ajaxDensity = new ClampVolume(
-		new DivideField<float>(
-			std::shared_ptr<lux::Volume<float>>(ajaxVol),
-			std::shared_ptr<lux::Volume<float>>(new lux::ConstantVolume(0.01f))),
-		0.0f, 1.0f);
-
-	m_Humanoid = myHumanoid();
-	auto density = new DivideField<float>(
-		m_Humanoid.first,
-		std::make_shared<lux::ConstantVolume>(1.0f)
-	);
-
-	lux::Vector lLc(-3.0f, -7.0f, -3.0f);
+	lux::Vector lLc(-3.0f, -3.0f, -3.0f);
 	lux::Vector uRc(3.0f, 3.0f, 3.0f);
 	expandBounds(lLc - lux::Vector(1.0f, 1.0f, 1.0f));
-	expandBounds(ajaxVol->getURC() + lux::Vector(1.0f, 1.0f, 1.0f));
-	expandBounds(ajaxVol->getLLC() - lux::Vector(1.0f, 1.0f, 1.0f));
-	expandBounds(ajaxVol->getURC() + lux::Vector(1.0f, 1.0f, 1.0f));
-	expandBounds(bunnyVol->getLLC() - lux::Vector(1.0f, 1.0f, 1.0f));
-	expandBounds(bunnyVol->getURC() + lux::Vector(1.0f, 1.0f, 1.0f));
-	m_scalarGrid = std::make_shared<ScalarGrid3D>(LLC, URC, m_settings->gridRes, m_settings->gridRes, m_settings->gridRes, -1e8);
-	StampIt(*m_scalarGrid, *density, stampOps::REPLACE);
+	expandBounds(uRc + lux::Vector(1.0f, 1.0f, 1.0f));
 
-	auto gridVolume = new GriddedVolume<float>(m_scalarGrid.get());
-	auto humanDensity = new ClampVolume(
-		new DivideField<float>(
-			std::shared_ptr<lux::Volume<float>>(gridVolume),
-			std::shared_ptr<lux::Volume<float>>(new lux::ConstantVolume(0.2f))),
-		0.0f, 1.0f);
-
-	auto planeCut = new PlaneVolume(lux::Vector(0.0f, 1.0f, 0.0f), 2.2);
-	auto cutHat = new CutoutVolume(ajaxDensity, planeCut);
-
-	auto combined = new UnionVolume(humanDensity, new UnionVolume(bunnyDensity, cutHat));
-	m_density = lux::ScalarField(combined);
-
-	auto meshes = new UnionVolume(bunnyDensity, ajaxDensity);
-	lux::ColorField meshesBase(new lux::ConstantColor(lux::Color(0.7,0.7,0.7,0.0)));
-	m_color = lux::ColorField(new SelectColor(humanDensity, meshes, m_Humanoid.second, meshesBase));
+	m_scalarGrid = std::make_shared<ScalarGrid3D>(LLC, URC, m_settings->gridRes, m_settings->gridRes, m_settings->gridRes, 0);
 	
-	std::cout << "Scene init done\n";
-	std::cout << "LLC: " << LLC.X() << " " << LLC.Y() << " " << LLC.Z() << "\nURC: " << URC.X() << " " << URC.Y() << " " << URC.Z() << std::endl;
+	StampIt(*m_scalarGrid, *nVol, stampOps::MAX);
+	auto gridVolume = new GriddedVolume<float>(m_scalarGrid.get());
+
+	auto clamped = new ClampVolume(gridVolume, 0.0, 10000.0);
+
+	m_density = lux::ScalarField(clamped);
+	auto color = new lux::ConstantColor(lux::Color(0.3, 0.3, 0.3, 0.0));
+	m_color = color;
 }
 
 void Scene::update()
 {
 	initCamera(m_currentFrame);
+
+	/*
+	//auto vol = new lux::SphereVolume(lux::Vector(0.0, 0.0, 0.0), 1.0);
+	for (auto& nVol : m_nWedges)
+	{
+		
+		auto currFade = nVol->getFade();
+		auto currRghn = nVol->getParams().roughness;
+		auto currOctv = nVol->getParams().octaves;
+		auto currFreq = nVol->getParams().frequency;
+		auto currFjmp = nVol->getParams().fjump;
+		auto currTrsl = nVol->getParams().translate;
+
+		currOctv += 0.5;
+		if (currOctv > 4.0)
+		{
+			currOctv = 1.0;
+			currFreq += 0.125;
+			if (currFreq > 2.0)
+			{
+				currFreq = 1.0;
+				currFjmp += 0.5;
+				if (currFjmp > 1.25)
+				{
+					currFjmp = 0.25;
+					currFade += 0.25;
+					if (currFade > 2.0)
+					{
+						currFade = 0.5;
+					}
+				}
+			}
+		}
+
+		auto newSettings = UTIL::NOISE::noiseParam{ currTrsl, currRghn, currOctv, currFreq, currFjmp };
+		nVol->setNoiseParam(newSettings);
+		//nVol->setFade(currFade);
+
+		m_scalarGrid.reset();
+		m_scalarGrid = std::make_shared<ScalarGrid3D>(LLC, URC, m_settings->gridRes, m_settings->gridRes, m_settings->gridRes, 0);
+
+		StampIt(*m_scalarGrid, *nVol, stampOps::MAX);
+		auto gridVolume = new GriddedVolume<float>(m_scalarGrid.get());
+		auto clamped = new ClampVolume(gridVolume, 0.0, 10000.0);
+		m_density = lux::ScalarField(clamped);
+	}
+	*/
 	m_currentFrame++;
 }
 

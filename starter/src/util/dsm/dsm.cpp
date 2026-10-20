@@ -12,6 +12,7 @@ namespace UTIL
 			ScalarGrid3D RayMarchGrid(LLC, URC, gridRes, gridRes, gridRes, 0);
 			const lux::Vector XL = lightPos;
 
+#pragma omp parallel for collapse(3) schedule(dynamic, 16)
 			for (int i = 0; i < gridRes; i++)
 				for (int j = 0; j < gridRes; j++)
 					for (int k = 0; k < gridRes; k++)

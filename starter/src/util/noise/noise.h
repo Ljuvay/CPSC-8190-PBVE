@@ -12,6 +12,15 @@ namespace UTIL
 {
 	namespace NOISE
 	{
+		struct noiseParam
+		{
+			lux::Vector translate = lux::Vector(0.0,0.0,0.0);
+			float roughness = 1.5;
+			float octaves = 6.0;
+			float frequency = 1.5;
+			float fjump = 2.14159265;
+		};
+
 		double perlin(const lux::Vector& V);
 		double FSPerlin(const lux::Vector& V, const lux::Vector& Vt, const float& roughness, const float& octaves, const float& frequency, const float& fjump);
 
@@ -26,5 +35,20 @@ namespace UTIL
 		}
 	}
 }
+
+class NoiseVolume : public lux::Volume<float>
+{
+public:
+	NoiseVolume(const UTIL::NOISE::noiseParam& params);
+	~NoiseVolume() {}
+
+	const float eval(const lux::Vector& P) const;
+	const lux::Vector grad(const lux::Vector& P) const;
+
+	virtual std::string typelabel() { return std::string("Noise"); }
+
+protected:
+	UTIL::NOISE::noiseParam settings;
+};
 
 #endif // !NOISE_H

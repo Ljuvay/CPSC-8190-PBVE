@@ -11,7 +11,7 @@ void Renderer::init(std::shared_ptr<renderSettings> rS)
 	{
 		for (light& l : *g_Scene.getLights())
 		{
-			if(l.type != lightType::RIM)
+			if(l.type != lightType::RIM && !g_Scene.m_hasNoise)
 				l.dsm = std::make_unique<ScalarGrid3D>(UTIL::DSM::buildDSM(g_Scene.getDensityField(), m_renderSettings->deltaS, g_Scene.getLLC(), g_Scene.getURC(), m_renderSettings->dsmRes, l.pos));
 		}
 		m_RayMarcher = std::make_unique<ColoredRayMarcher>(m_renderSettings->sNear, m_renderSettings->sFar, m_renderSettings->kappa, m_renderSettings->skappa, m_renderSettings->deltaS, m_renderSettings->Tmin, g_Scene.getLLC(), g_Scene.getURC(), m_renderSettings->gridRes, g_Scene.getLights());
@@ -28,7 +28,7 @@ void Renderer::RenderFrame(const std::string& filename)
 
 	for (light& l : *g_Scene.getLights())
 	{
-		if (l.type == lightType::RIM)
+		if (l.type == lightType::RIM || g_Scene.m_hasNoise)
 		{
 			l.dsm = std::make_unique<ScalarGrid3D>(UTIL::DSM::buildDSM(g_Scene.getDensityField(), m_renderSettings->deltaS, g_Scene.getLLC(), g_Scene.getURC(), m_renderSettings->dsmRes, l.pos));
 		}

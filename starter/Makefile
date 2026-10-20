@@ -23,7 +23,7 @@ PYTHONINCLUDE = -I/usr/include/python3.8
 
 SWIGEXEC = swig4.0
 
-INCLUDES = -I ./include/ -Isrc -Isrc/engine -Isrc/ray -Isrc/rayMarcher -Isrc/renderer -Isrc/scene -Isrc/shapes -Isrc/grid -Isrc/objects -Isrc/util -Isrc/util/dsm -Isrc/util/levelset -Isrc/util/noise $(PYTHONINCLUDE)  
+INCLUDES = -I ./include/ -Isrc -Isrc/engine -Isrc/ray -Isrc/rayMarcher -Isrc/renderer -Isrc/scene -Isrc/shapes -Isrc/grid -Isrc/objects -Isrc/util -Isrc/util/dsm -Isrc/util/levelset -Isrc/util/noise -Isrc/wedges $(PYTHONINCLUDE)  
 
 all: $(AFILES) 
 	ar rv ./lib/libstarter.a $?
