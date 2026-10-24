@@ -73,11 +73,21 @@ user = os.getenv("USER")
 now = formattedTime()
 label_font = " -font Courier "
 fontcolor = "white"
-fontsize = 15
+fontsize = 15    
 
+if len(sys.argv) < 3:
+    print("ERRR")
+    sys.exit(1)
+
+txtName = sys.argv[1]
+images = sys.argv[2:]
+
+with open(txtName, "r", encoding="utf-8") as file:
+    header = file.readline().strip().split(",")
+    lines = [line.strip().split(",") for line in file if line.strip()]
 
 frame = 1
-for img in sys.argv[1:]:
+for img in images:
     print( str(frame) + " " + img )
     padframe = str(frame)
     if frame < 1000:
@@ -88,13 +98,24 @@ for img in sys.argv[1:]:
         padframe = "0" + padframe
     outimage = "conversion." + padframe + ".jpg"
     #cmd = "convert " + img + " " + outimage
-    cmd = "convert -set colorspace RGB -gamma 2.0 -evaluate Multiply 16.0 " + img + label_font
+    cmd = "convert " + img + " -evaluate Multiply 1.1 -gamma 1.0 -colorspace sRGB" + label_font
     cmd = cmd + " -gravity southwest -fill " + fontcolor + " -pointsize " + str(fontsize) + " -weight 100 -annotate +15+0 '" + user + "' -gravity south -annotate 0 '" + img + "    " + padframe + "' -gravity southeast -annotate +15+0 '" + now + "' -gravity northwest -annotate +15+0 '" + course + "' "
-    cmd = cmd + outimage
+    if frame <= len(lines):
+        values = lines[frame - 1]
+
+        for i, (name, value) in enumerate(zip(header, values)):
+            y_offset = 20 * (i + 1)
+            cmd += (
+                f" -gravity northwest"
+                f" -annotate +15+{y_offset}"
+                f" '{name}: {value}'"
+            )
+            
+    cmd = cmd + " " + outimage
     os.system(cmd)
     frame = frame + 1
 
-if len(sys.argv[1:]) > 1:
+if len(images) > 1:
     cmd = "ffmpeg -r 24 -i conversion.%04d.jpg -r 24 test.mp4"
     os.system(cmd)
     cmd = "rm -rf conversion.????.jpg"

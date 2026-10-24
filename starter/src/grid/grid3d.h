@@ -4,39 +4,43 @@
 #include "pbe.h"
 #include <cstdint>
 #include <limits>
+#include <omp.h>
 
 class ScalarGrid3D
 {
 public:
-	ScalarGrid3D(const lux::Vector& LLC, const lux::Vector& URC, uint16_t nx, uint16_t ny, uint16_t nz, float defVal);
+	ScalarGrid3D(const lux::Vector& LLC, const lux::Vector& URC, int nx, int ny, int nz, float defVal);
 	~ScalarGrid3D() {}
 
-	void set(uint16_t x, uint16_t y, uint16_t z, float value);
-	float get(uint16_t x, uint16_t y, uint16_t z) const;
+	void set(int x, int y, int z, float value);
+	float get(int x, int y, int z) const;
 	const float eval(const lux::Vector& P) const;
 
-	lux::Vector grid2Wrld(uint16_t x, uint16_t y, uint16_t z) const
+	lux::Vector grid2Wrld(int x, int y, int z) const
 	{
 		return lux::Vector(LLC.X() + x * dx, LLC.Y() + y * dy, LLC.Z() + z * dz);
 	}
 
 	void wrld2Index(const lux::Vector& v, int& i, int& j, int& k) const;
 
-	const uint16_t getNx() const { return Nx; }
-	const uint16_t getNy() const { return Ny; }
-	const uint16_t getNz() const { return Nz; }
+	const int getNx() const { return Nx; }
+	const int getNy() const { return Ny; }
+	const int getNz() const { return Nz; }
+	const float getdx() const { return dx; }
+	const float getdy() const { return dy; }
+	const float getdz() const { return dz; }
 
 	const lux::Vector& getLLC() const { return LLC; }
 	const lux::Vector& getURC() const { return URC; }
 
 private:
-	bool inGrid(uint16_t x, uint16_t y, uint16_t z) const;
-	size_t index(uint16_t x, uint16_t y, uint16_t z) const { return x + Nx * (y + Ny * z); }
+	bool inGrid(int x, int y, int z) const;
+	size_t index(int x, int y, int z) const { return x + Nx * (y + Ny * z); }
 	float safeGet(int x, int y, int z) const;
 
 	std::vector<float> Grid;
 	lux::Vector LLC, URC;
-	uint16_t Nx, Ny, Nz;
+	int Nx, Ny, Nz;
 	float dx, dy, dz;
 	float emptyValue = -std::numeric_limits<float>::max();
 };

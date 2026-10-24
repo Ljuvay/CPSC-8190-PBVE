@@ -21,6 +21,7 @@ struct renderSettings
 			else if (input == "-kappa") this->kappa = std::atof(argv[++i]);
 			else if (input == "-skappa") this->skappa = std::atof(argv[++i]);
 			else if (input == "-ds") this->deltaS = std::atof(argv[++i]);
+			else if (input == "-sds") this->sDeltaS = std::atof(argv[++i]);
 			else if (input == "-frames") this->frameCount = std::atoi(argv[++i]);
 			else if (input == "-Tmin") this->Tmin = std::atof(argv[++i]);
 			else if (input == "-sNear") this->sNear = std::atof(argv[++i]);
@@ -47,6 +48,7 @@ struct renderSettings
 
 	float skappa = 4.0f;
 	float kappa = 1.0f; 
+	float sDeltaS = 0.01f;
 	float deltaS = 0.01f;
 	float sNear = 0.001f;
 	float sFar = 10.0f;

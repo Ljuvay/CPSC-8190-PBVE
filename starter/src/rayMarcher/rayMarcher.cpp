@@ -37,7 +37,7 @@ lux::Color ColoredRayMarcher::RayMarchOnePixel(const Ray& r, const lux::ScalarFi
 		{
 			float dT = exp(-deltaS * kappa * density);
 
-			lux::Color Clights(0.0f, 0.0f, 0.0f, 1.0f);
+			lux::Color Clights(0.0f, 0.0f, 0.0f, 0.0f);
 			for (const light& l : *m_lights) {
 				float TL = exp(-skappa * l.dsm->eval(X));
 				Clights += l.color * TL * l.intensity;

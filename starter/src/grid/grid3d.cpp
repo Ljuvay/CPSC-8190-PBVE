@@ -2,9 +2,10 @@
 
 void StampIt(ScalarGrid3D& grid, lux::Volume<float>& field, stampOps sOp)
 {
-	for (uint16_t i = 0; i < grid.getNx(); i++) {
-		for (uint16_t j = 0; j < grid.getNy(); j++) {
-			for (uint16_t k = 0; k < grid.getNz(); k++) {
+	#pragma omp parallel for collapse(3) schedule(static)
+	for (int i = 0; i < grid.getNx(); i++) {
+		for (int j = 0; j < grid.getNy(); j++) {
+			for (int k = 0; k < grid.getNz(); k++) {
 				lux::Vector P = grid.grid2Wrld(i, j, k);
 				float fVal = field.eval(P);
 				float gVal = grid.get(i, j, k);
@@ -26,7 +27,7 @@ void StampIt(ScalarGrid3D& grid, lux::Volume<float>& field, stampOps sOp)
 }
 
 
-ScalarGrid3D::ScalarGrid3D(const lux::Vector& LLC, const lux::Vector& URC, uint16_t nx, uint16_t ny, uint16_t nz, float emptyValue)
+ScalarGrid3D::ScalarGrid3D(const lux::Vector& LLC, const lux::Vector& URC, int nx, int ny, int nz, float emptyValue)
 	: LLC(LLC), URC(URC), Nx(nx), Ny(ny), Nz(nz), emptyValue(emptyValue)
 {
 	dx = (URC.X() - LLC.X()) / (Nx - 1);
@@ -35,7 +36,7 @@ ScalarGrid3D::ScalarGrid3D(const lux::Vector& LLC, const lux::Vector& URC, uint1
 	Grid.resize(size_t(Nx) * Ny * Nz, emptyValue);
 }
 
-void ScalarGrid3D::set(uint16_t x, uint16_t y, uint16_t z, float value)
+void ScalarGrid3D::set(int x, int y, int z, float value)
 {
 	if (inGrid(x, y, z))
 	{
@@ -43,7 +44,7 @@ void ScalarGrid3D::set(uint16_t x, uint16_t y, uint16_t z, float value)
 	}
 }
 
-float ScalarGrid3D::get(uint16_t x, uint16_t y, uint16_t z) const
+float ScalarGrid3D::get(int x, int y, int z) const
 {
 	if (inGrid(x, y, z))
 	{
@@ -96,13 +97,15 @@ void ScalarGrid3D::wrld2Index(const lux::Vector& v, int& i, int& j, int& k) cons
 	k = static_cast<int>(std::floor((v.Z() - LLC.Z()) / dz));
 }
 
-bool ScalarGrid3D::inGrid(uint16_t x, uint16_t y, uint16_t z) const
+bool ScalarGrid3D::inGrid(int x, int y, int z) const
 {
-	return (x < Nx) && (y < Ny) && (z < Nz);
+	return x >= 0 && x < Nx &&
+		y >= 0 && y < Ny &&
+		z >= 0 && z < Nz;
 }
 
 float ScalarGrid3D::safeGet(int x, int y, int z) const
 {
 	if (x < 0 || y < 0 || z < 0) return emptyValue;
-	return get(static_cast<uint16_t>(x), static_cast<uint16_t>(y), static_cast<uint16_t>(z));
+	return get(static_cast<size_t>(x), static_cast<size_t>(y), static_cast<size_t>(z));
 }

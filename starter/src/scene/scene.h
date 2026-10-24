@@ -5,6 +5,7 @@
 #include <limits>
 #include <vector>
 #include <iostream>
+#include <fstream>
 
 #include "wedges.h"
 #include "mesh.h"
@@ -37,13 +38,12 @@ private:
 
 	std::shared_ptr<renderSettings> m_settings;
 
-	std::pair<lux::ScalarField, lux::ColorField> myHumanoid();
-	std::pair<lux::ScalarField, lux::ColorField> m_Humanoid;
-
 	lux::Vector LLC{ std::numeric_limits<float>::max(),std::numeric_limits<float>::max(),std::numeric_limits<float>::max() };
 	lux::Vector URC{ std::numeric_limits<float>::lowest(),std::numeric_limits<float>::lowest(),std::numeric_limits<float>::lowest() };
 
-	std::vector<std::shared_ptr<pyroWedge>> m_nWedges; //stores varying wedges to be updated in the update loop
+	std::vector<std::shared_ptr<wispWedge>> m_wWedges;
+	std::vector<std::shared_ptr<pyroWedge>> m_pWedges;
+	std::vector<std::shared_ptr<noiseWedge>> m_nWedges;
 
 	std::shared_ptr<lux::Camera> g_Camera;
 	std::shared_ptr<ScalarGrid3D> m_scalarGrid;
