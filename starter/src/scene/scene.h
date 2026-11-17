@@ -16,6 +16,7 @@
 #include "pbe.h"
 #include "renderSettings.h"
 #include "grid3d.h"
+#include "terrain.h"
 
 class Scene
 {

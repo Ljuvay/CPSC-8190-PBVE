@@ -145,3 +145,19 @@ const lux::Vector SteinerPatchVolume::grad(const lux::Vector& P) const
 {
 	return lux::Vector(0.0, 0.0, 0.0);
 }
+
+CylinderVolume::CylinderVolume(const lux::Vector& center, const lux::Vector& normal, const float radius)
+	: center(center), normal(normal), radius(radius) {}
+
+const float CylinderVolume::eval(const lux::Vector& P) const
+{
+	lux::Vector x = P - center;
+	lux::Vector Xperp = x - (lux::dot_product(x, normal) * normal);
+	float cylInf = radius - Xperp.magnitude();
+	return cylInf;
+}
+
+const lux::Vector CylinderVolume::grad(const lux::Vector& P) const
+{
+	return lux::Vector(0.0, 0.0, 0.0);
+}

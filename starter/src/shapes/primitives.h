@@ -126,4 +126,18 @@ private:
 	lux::Vector center;
 };
 
+class CylinderVolume : public lux::Volume<float>
+{
+public:
+	CylinderVolume(const lux::Vector& center, const lux::Vector& normal, const float radius);
+	~CylinderVolume() {}
+	const float eval(const lux::Vector& P) const;
+	const lux::Vector grad(const lux::Vector& P) const;
+	virtual std::string typelabel() { return "Cylinder"; }
+private:
+	lux::Vector center{};
+	lux::Vector normal{};
+	float radius{};
+};
+
 #endif // !PRIMITIVES_H
