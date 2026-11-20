@@ -32,7 +32,7 @@ void Scene::init(std::shared_ptr<renderSettings> rS)
 	auto volcano = new CutoutVolume(terrVol, pyro);
 
 	auto statueMesh = UTIL::OBJ::loadObj("models/ajax/ajax.obj");
-	auto statue = UTIL::LEVELSET::fromMesh(statueMesh, 1, 200); // Change res back to gridRes when done testing
+	auto statue = UTIL::LEVELSET::fromMesh(statueMesh, 1, 200);
 	auto statueRotateZ = new RotateVolume(statue, lux::Vector(0.0, 0.0, 1.0), -40.0 * (PI / 180.0));
 	auto statueRotateX = new RotateVolume(statueRotateZ, lux::Vector(1.0, 0.0, 0.0), 40.0 * (PI / 180.0));
 	auto statueRotateY = new RotateVolume(statueRotateX, lux::Vector(0.0, 1.0, 0.0), 180.0 * (PI / 180.0));
@@ -92,12 +92,12 @@ void Scene::init(std::shared_ptr<renderSettings> rS)
 	gSettings.translate = lux::Vector(0.0, 0.0, 0.0);
 	gSettings.octaves = 6.0;
 	gSettings.fjump = 1.9;
-	gSettings.frequency = 70.0;
+	gSettings.frequency = 200.0;
 	gSettings.roughness = 0.4;
 	lux::Vector gCenter = lux::Vector(0.0,0.0,0.0);
 	auto grassFieldPlane = new terrain(gSettings, lux::Vector(0.0, 1.0, 0.0), gCenter,
-		0.45, 1.0, 2.0, 1.0, 0.5);
-	auto grassFieldBox = new BoxVolume(lux::Vector(-10.0, -2.5, 15.0), 3.0, 4.0);
+		0.45, 1.0, 1.2, 0.8, 0.5);
+	auto grassFieldBox = new BoxVolume(lux::Vector(-10.0, -2.5, 15.0), 50.0, 4.0);
 	auto grassContained = new IntersectionVolume(grassFieldBox, grassFieldPlane);
 	auto grassColor = new lux::ConstantColor(lux::Color(0.078, 0.18, 0.067, 1.0));
 
@@ -122,7 +122,7 @@ void Scene::init(std::shared_ptr<renderSettings> rS)
 		lux::Vector currCen = plumeCenter + plumeAxis * (t * 18.0f) +
 			lux::Vector(-20.0f * t * t, 0.0f, -8.0 * t * t);
 		float r = 1.2f + 5.0f * t;
-		lux::ScalarField newPlume(new noiseWedge(cloudNoise, 1.0, r, 0.35, currCen));
+		lux::ScalarField newPlume(new noiseWedge(cloudNoise, 2.0, r, 0.35, currCen));
 		if (i == 0) plumeSpheres = newPlume;
 		else plumeSpheres = lux::ScalarField(new UnionVolume(plumeSpheres, newPlume));
 	}
@@ -134,9 +134,10 @@ void Scene::init(std::shared_ptr<renderSettings> rS)
 		std::shared_ptr<lux::Volume<float>>(new lux::ConstantVolume(2.5f))), 0.0, 1.0);
 
 	auto CaveVol = new CutoutVolume(volcano, caveTranslate);
-	auto CaveNoGrass = new CutoutVolume(CaveVol, grassFieldBox);
-	auto BridgeVol = new UnionVolume(CaveNoGrass, lbTranslate);
+	//auto CaveNoGrass = new CutoutVolume(CaveVol, grassFieldPlane);
+	auto BridgeVol = new UnionVolume(CaveVol, lbTranslate);
 	auto addStat = new UnionVolume(BridgeVol, statueTranslate);
+	auto grassNoMountain = new CutoutVolume(grassContained, addStat);
 
 	auto finalVol = new ClampVolume(
 		new DivideField<float>(
@@ -160,6 +161,15 @@ void Scene::init(std::shared_ptr<renderSettings> rS)
 
 	m_density = gridVolume;
 
+	const float clearance = 2.5 * 40.0 / rS->gridRes;
+	auto mountainColorMask = new AddField<float>(
+		std::shared_ptr<lux::Volume<float>>(addStat),
+		std::shared_ptr<lux::Volume<float>>(
+			new lux::ConstantVolume(clearance)
+		)
+	);
+	auto grassColorRegion = new CutoutVolume(grassContained, mountainColorMask);
+
 	auto grassColorMask = new AddField<float>(std::shared_ptr<lux::Volume<float>>(grassContained),
 		std::shared_ptr<lux::Volume<float>>(new lux::ConstantVolume(1.0f)));
 	auto grassTopPlane = new PlaneVolume(lux::Vector(0.0, 1.0, 0.0), 1.0);
@@ -174,15 +184,16 @@ void Scene::init(std::shared_ptr<renderSettings> rS)
 		std::shared_ptr<lux::Volume<float>>(new lux::ConstantVolume(0.2f)));
 
 	auto white = new lux::ConstantColor(lux::Color(1.0f, 1.0f, 1.0f, 0.0));
-	auto terrainColor = new SelectColor(grassTopMask, new lux::ConstantVolume(0.0f), grassColor, white);
-	auto terrAndGrass = new UnionVolume(addStat, grassContained);
+	auto terrainColor = new SelectColor(grassColorMask, new lux::ConstantVolume(0.0f), grassColor, white);
+	auto terrAndGrass = new UnionVolume(addStat, grassFieldPlane);
 
 	auto house2Select = new SelectColor(house2ColorMask, new lux::ConstantVolume(0.0f), house2Color, terrainColor);
 	auto house3Select = new SelectColor(house3ColorMask, new lux::ConstantVolume(0.0f), house3Color, house2Select);
 	auto house4Select = new SelectColor(house4ColorMask, new lux::ConstantVolume(0.0f), house4Color, house3Select);
 
 	auto color = new SelectColor(houseColorMask, new lux::ConstantVolume(0.0f), house1Color, house4Select);
-	m_color = color;
+	auto mountainPriority = new SelectColor(finalVol, new lux::ConstantVolume(0.1f), white, color);
+	m_color = mountainPriority;
 }
 
 void Scene::update()

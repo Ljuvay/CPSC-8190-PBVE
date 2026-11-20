@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <cstdint>
 #include <string>
+#include <iostream>
 
 /*
 Settings that'll be input when running the program,
