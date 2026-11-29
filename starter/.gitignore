@@ -1,6 +1,7 @@
 .vs/
 starter/vs/
 starter/.vs/
+.vs\
 
 *.jpg
 *.mp4

@@ -71,6 +71,112 @@ class AddVectorVolume : public Volume<Vector>
     VectorField elem1, elem2;
 };
 
+class SubtractVectorVolume : public Volume<Vector>
+{
+public:
+    SubtractVectorVolume(const VectorField& v1, const VectorField& v2)
+        : elem1(v1), elem2(v2) { }
+
+    const Vector eval(const Vector& P) const override
+    {
+        return elem1->eval(P) - elem2->eval(P);
+    }
+
+    const Matrix grad(const Vector& P) const override
+    {
+        return elem1->grad(P) - elem2->grad(P);
+    }
+
+private:
+    VectorField elem1, elem2;
+};
+
+class MultiplyVectorScalarVolume : public Volume<Vector>
+{
+public:
+    MultiplyVectorScalarVolume(const VectorField& v, const ScalarField& s)
+        : vec(v), scalar(s) {
+    }
+
+    const Vector eval(const Vector& P) const override
+    {
+        return vec->eval(P) * scalar->eval(P);
+    }
+
+    const Matrix grad(const Vector& P) const override
+    {
+        return vec->grad(P) * scalar->eval(P);
+    }
+
+private:
+    VectorField vec;
+    ScalarField scalar;
+};
+
+class DivideVectorScalarVolume : public Volume<Vector>
+{
+public:
+    DivideVectorScalarVolume(const VectorField& v, const ScalarField& s)
+        : vec(v), scalar(s) {
+    }
+
+    const Vector eval(const Vector& P) const override
+    {
+        return vec->eval(P) / scalar->eval(P);
+    }
+
+    const Matrix grad(const Vector& P) const override
+    {
+        return Matrix();
+    }
+
+private:
+    VectorField vec;
+    ScalarField scalar;
+};
+
+class DotVectorVolume : public Volume<float>
+{
+public:
+    DotVectorVolume(const VectorField& v1, const VectorField& v2)
+        : elem1(v1), elem2(v2) {
+    }
+
+    const float eval(const Vector& P) const override
+    {
+        return elem1->eval(P) * elem2->eval(P);
+    }
+
+    const Vector grad(const Vector& P) const override
+    {
+        return Vector();
+    }
+
+private:
+    VectorField elem1, elem2;
+};
+
+class NegateVectorVolume : public Volume<Vector>
+{
+public:
+    NegateVectorVolume(const VectorField& v)
+        : elem1(v) {
+    }
+
+    const Vector eval(const Vector& P) const override
+    {
+        return -elem1->eval(P);
+    }
+
+    const Matrix grad(const Vector& P) const override
+    {
+        return -elem1->grad(P);
+    }
+
+private:
+    VectorField elem1;
+};
+
 
 class GradientVectorVolume : public Volume<Vector> 
 {

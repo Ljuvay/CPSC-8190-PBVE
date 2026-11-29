@@ -48,7 +48,7 @@ MatrixField exp( const MatrixField& v );
 //MatrixField report( const MatrixField& v, const string& tag ); 
 
 //ScalarField negate( const ScalarField& v );
-//VectorField negate( const VectorField& v );
+VectorField negate( const VectorField& v );
 //ColorField  negate( const ColorField& v );
 //MatrixField negate( const MatrixField& v );
 
@@ -63,7 +63,8 @@ MatrixField exp( const MatrixField& v );
 //ScalarField multiply( const ScalarField& v, const float a ); 
 //ScalarField multiply( const ScalarField& v, const ScalarField& u ); 
 //VectorField multiply( const VectorField& v, const float a ); 
-//VectorField multiply( const VectorField& v, const ScalarField& u ); 
+VectorField multiply( const VectorField& v, const ScalarField& u ); 
+VectorField multiply(const ScalarField& u, const VectorField& v);
 //ColorField  multiply( const ColorField& v, const float a ); 
 //ColorField  multiply( const ColorField& v, const ScalarField& u ); 
 //ColorField  multiply( const ColorField& v, const ColorField& u ); 
@@ -73,7 +74,7 @@ MatrixField exp( const MatrixField& v );
 //ScalarField divide( const ScalarField& v, const float a ); 
 //ScalarField divide( const ScalarField& v, const ScalarField& u ); 
 //VectorField divide( const VectorField& v, const float a ); 
-//VectorField divide( const VectorField& v, const ScalarField& u ); 
+VectorField divide( const VectorField& v, const ScalarField& u ); 
 //ColorField  divide( const ColorField& v, const float a ); 
 //ColorField  divide( const ColorField& v, const ScalarField& u ); 
 //MatrixField divide( const MatrixField& v, const float a ); 
@@ -85,7 +86,7 @@ ColorField  add( const ColorField&  v1, const ColorField& v2 );
 MatrixField add( const MatrixField&  v1, const MatrixField& v2 );
 
 //ScalarField subtract( const ScalarField&  v1, const ScalarField& v2 );
-//VectorField subtract( const VectorField&  v1, const VectorField& v2 );
+VectorField subtract( const VectorField&  v1, const VectorField& v2 );
 //ColorField  subtract( const ColorField&  v1, const ColorField& v2 );
 //MatrixField subtract( const MatrixField&  v1, const MatrixField& v2 );
 
@@ -142,13 +143,13 @@ ScalarField Sphere( const Vector& cen, const float rad );
 //ColorField  warp( const ColorField& v, VectorField& map );
 //MatrixField warp( const MatrixField& v, VectorField& map );
 
-//ScalarField dot( const VectorField& e1, const VectorField& e2 );
+ScalarField dot( const VectorField& e1, const VectorField& e2 );
 //VectorField unitvector( const VectorField& e );
 //VectorField identity();
 //ScalarField xIdentity();
 //ScalarField yIdentity();
 //ScalarField zIdentity();
-//VectorField cross( const VectorField& e1, const VectorField& e2 );
+VectorField cross( const VectorField& e1, const VectorField& e2 );
 //ScalarField div( const VectorField& e );
 //VectorField curl( const VectorField& e );
 //VectorField XYZ( const ScalarField& x, const ScalarField& y, const ScalarField& z );
@@ -171,6 +172,7 @@ ScalarField Sphere( const Vector& cen, const float rad );
 
 //VectorField component( const ScalarField& X, const ScalarField& Y, const ScalarField& Z );
 
+ScalarField multiply(const ScalarField& v, const ScalarField& u);
 
 
 }

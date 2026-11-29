@@ -6,6 +6,15 @@ using namespace std;
 using namespace lux;
 
 
+ConstantVectorVolume::ConstantVectorVolume(const Vector v) : value(v), gradvalue(0.0) {}
+
+const Vector ConstantVectorVolume::eval(const Vector& P) const {
+    return value;
+}
+
+const Matrix ConstantVectorVolume::grad(const Vector& P) const {
+    return gradvalue;
+}
 
 AddVectorVolume::AddVectorVolume( const VectorField& v1, const VectorField& v2 ) :
       elem1(v1),

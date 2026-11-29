@@ -340,4 +340,15 @@ private:
 	float c;
 };
 
+template <typename T>
+class AbsField : public lux::Volume<T>
+{
+public:
+	AbsField(const std::shared_ptr<lux::Volume<T>>& v) :
+		e(v) {}
+	const T eval(const lux::Vector& P) const override { return std::abs(e->eval(P)); }
+private:
+	std::shared_ptr<lux::Volume<T>> e;
+};
+
 #endif // !OPERATIONS_H

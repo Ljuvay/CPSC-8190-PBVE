@@ -74,4 +74,16 @@ const Vector AddVolume::grad( const Vector& P ) const
    return  e1->grad(P) + e2->grad(P);
 }
 
+MultiplyVolume::MultiplyVolume(const ScalarField& v1, const ScalarField& v2) : e1(v1), e2(v2) {}
+
+const float MultiplyVolume::eval(const Vector& P) const
+{
+    return e1->eval(P) * e2->eval(P);
+}
+
+const Vector MultiplyVolume::grad(const Vector& P) const
+{
+    return e1->grad(P) * e2->eval(P) + e2->grad(P) * e1->eval(P);
+}
+
 

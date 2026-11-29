@@ -17,6 +17,8 @@
 #include "renderSettings.h"
 #include "grid3d.h"
 #include "terrain.h"
+#include "advection.h"
+#include "vectorField.h"
 
 class Scene
 {
@@ -48,8 +50,14 @@ private:
 
 	std::shared_ptr<lux::Camera> g_Camera;
 	std::shared_ptr<ScalarGrid3D> m_scalarGrid;
+	lux::VectorField m_VectorField;
 	lux::ScalarField m_density;
 	lux::ColorField m_color;
+
+	lux::ScalarField m_noise;
+	lux::ScalarField m_bunny;
+	lux::ScalarField m_warpedNoise;
+
 	std::shared_ptr<std::vector<light>> m_lights;
 
 	int m_currentFrame = 0;
