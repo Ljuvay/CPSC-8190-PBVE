@@ -4,7 +4,7 @@ constexpr int DefaultFOV = 75;
 constexpr float PI = 3.14159265358979323842;
 
 constexpr float DT = 0.5f;
-constexpr int STEPS = 5;
+constexpr int STEPS = 2;
 constexpr float MAX_DISP = 0.75;
 constexpr float GAMMA = 1.0f;
 
@@ -27,7 +27,7 @@ void Scene::init(std::shared_ptr<renderSettings> rS)
 	m_bunny = lux::ScalarField(bunny);
 
 	auto nsettings = UTIL::NOISE::noiseParam();
-	nsettings.octaves = 6.0;
+	nsettings.octaves = 2.0;
 	nsettings.fjump = 1.9;
 	nsettings.frequency = 1.5;
 	nsettings.roughness = 0.5;
