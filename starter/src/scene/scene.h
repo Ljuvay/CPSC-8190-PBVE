@@ -55,7 +55,8 @@ private:
 	lux::ColorField m_color;
 
 	lux::ScalarField m_noise;
-	lux::ScalarField m_bunny;
+	lux::ScalarField m_ears;
+	lux::ScalarField m_body;
 	lux::ScalarField m_warpedNoise;
 
 	std::shared_ptr<std::vector<light>> m_lights;

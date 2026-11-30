@@ -3,8 +3,8 @@
 constexpr int DefaultFOV = 75;
 constexpr float PI = 3.14159265358979323842;
 
-constexpr float DT = 0.5f;
-constexpr int STEPS = 2;
+constexpr float DT = 0.25f;
+constexpr int STEPS = 3;
 constexpr float MAX_DISP = 0.75;
 constexpr float GAMMA = 1.0f;
 
@@ -20,25 +20,28 @@ void Scene::init(std::shared_ptr<renderSettings> rS)
 	light keyLight{ lux::Vector(0.0f, 8.0f, 0.0f), lux::Color(1.0f, 1.0f, 1.0f,0.0f), nullptr, 0.6, lightType::KEY };
 	m_lights->push_back(std::move(keyLight));
 
-	LLC = lux::Vector(-5.0, -5.0, -5.0);
-	URC = lux::Vector(5.0, 5.0, 5.0);
+	LLC = lux::Vector(-15.0, -15.0, -15.0);
+	URC = lux::Vector(15.0, 15.0, 15.0);
 
-	auto bunny = UTIL::LEVELSET::fromMesh(UTIL::OBJ::loadObj("models/bunny/bunny_fixed.obj"), 1, 400);
-	m_bunny = lux::ScalarField(bunny);
+	auto bunny = UTIL::LEVELSET::fromMesh(UTIL::OBJ::loadObj("models/bunny/bunny_fixed.obj"), 1, 150);
+	auto box = new BoxVolume(lux::Vector(0.0, 17.55, 0.0), 4.0, 2.0); // 10.6 with rad 3.0;
+
+	m_ears = new IntersectionVolume(bunny, box);
+	m_body = new CutoutVolume(bunny, box);
 
 	auto nsettings = UTIL::NOISE::noiseParam();
-	nsettings.octaves = 2.0;
+	nsettings.octaves = 3.0;
 	nsettings.fjump = 1.9;
-	nsettings.frequency = 1.5;
+	nsettings.frequency = 2.5;
 	nsettings.roughness = 0.5;
 
 	m_noise = lux::ScalarField(
 		new NoiseVolume(nsettings)
 	);
 
-	lux::VectorField CPT = identity() - m_bunny * grad(m_bunny);
+	//lux::VectorField CPT = identity() - m_bunny * grad(m_bunny);
 
-	m_warpedNoise = warp(m_noise, CPT);
+	//m_warpedNoise = warp(m_noise, CPT);
 
 	auto shift = [&](double x, double y, double z)
 		{
@@ -50,55 +53,36 @@ void Scene::init(std::shared_ptr<renderSettings> rS)
 		lux::constant(lux::Vector(0.0, 0.0, 1.0)) * shift(0.0, 60.0, 0.0);
 
 
-	m_density = m_bunny;
+	m_density = m_ears;
 
-	m_color = new lux::ConstantColor(lux::Color(1.0, 1.0, 1.0, 1.0));
+	auto green = new lux::ConstantColor(lux::Color(0.0, 1.0, 0.0, 1.0));
+	auto white = new lux::ConstantColor(lux::Color(1.0, 1.0, 1.0, 1.0));
+	m_color = white;
 }
 
 void Scene::update()
 {
 	initCamera(m_currentFrame);
-		
-	float magnitude{};
 
-	if (m_currentFrame < 60)
-	{
-		magnitude = MAX_DISP * static_cast<float>(m_currentFrame) / 60.0f;
-	}
-	else
-	{
-		magnitude = MAX_DISP;
-	}
-
-	lux::ScalarField displaced = m_bunny + lux::constant(magnitude) * pow(abs(m_warpedNoise), GAMMA);
-
-	lux::ScalarField current = displaced;
 	const float TADV = 1.0f;
-	const float GAIN = 3.0f;
+	const float GAIN = 4.0f;
 
-	float tAdv = (m_currentFrame >= 60) ? (m_currentFrame - 60) / 60.0f : 0.0f;
+	float tAdv = m_currentFrame / static_cast<float>(m_settings->frameCount);
 	float dt = (TADV * tAdv) / static_cast<float>(STEPS);
 
-	current = displaced;
+	lux::ScalarField ears = m_ears;
 	for (int i = 0; i < STEPS; i++)
-		current = lux::ScalarField(new AdvectVolume(current, m_VectorField * lux::constant(GAIN), dt));
+		 ears = lux::ScalarField(new AdvectVolume(ears, m_VectorField * lux::constant(GAIN), dt));
+
+	auto both = new UnionVolume(m_body, ears);
 
 	auto density = new ClampVolume(new DivideField<float>(
-		std::shared_ptr<lux::Volume<float>>(current),
+		std::shared_ptr<lux::Volume<float>>(both),
 		std::shared_ptr<lux::Volume<float>>(
 			new lux::ConstantVolume(0.01f)
 		)
 	), 0.0f, 1.0f);
-	/*
-	auto newGrid = std::make_shared<ScalarGrid3D>(
-		LLC, URC, m_settings->gridRes, m_settings->gridRes, m_settings->gridRes, 0);
-
-	StampIt(*newGrid, *density, stampOps::REPLACE);
-
-	m_scalarGrid = newGrid;
-
-	m_density = lux::ScalarField(new GriddedVolume<float>(m_scalarGrid.get()));
-	*/
+	
 	m_density = lux::ScalarField(density);
 	m_currentFrame++;
 }
