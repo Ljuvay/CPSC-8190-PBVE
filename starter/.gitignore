@@ -1,9 +1,29 @@
+# Visual Studio
 .vs/
 starter/vs/
 starter/.vs/
-.vs\
 
-*.jpg
-*.mp4
-*.png
+# Course starter code (provided by the instructor)
+/base/
+/include/
+/lib/
+/swig/
+/doc/
+
+# Build output
+*.o
+*.a
+*.so
+*_wrap.cxx
+
+# Models and rendered frames
+/models/
+/earAdvection/
+/render/
 *.exr
+*.mp4
+*.jpg
+*.png
+
+# Keep the renders used in the README
+!renders/*.png
