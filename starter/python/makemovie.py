@@ -98,7 +98,7 @@ for img in images:
         padframe = "0" + padframe
     outimage = "conversion." + padframe + ".jpg"
     #cmd = "convert " + img + " " + outimage
-    cmd = "convert " + img + " -evaluate Multiply 1.1 -gamma 1.0 -colorspace sRGB" + label_font
+    cmd = "convert " + img + " -evaluate Multiply 24.0 -gamma 2.6 -clamp -colorspace sRGB -depth 8 " + label_font
     cmd = cmd + " -gravity southwest -fill " + fontcolor + " -pointsize " + str(fontsize) + " -weight 100 -annotate +15+0 '" + user + "' -gravity south -annotate 0 '" + img + "    " + padframe + "' -gravity southeast -annotate +15+0 '" + now + "' -gravity northwest -annotate +15+0 '" + course + "' "
     if frame <= len(lines):
         values = lines[frame - 1]

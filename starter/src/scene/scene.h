@@ -50,14 +50,24 @@ private:
 
 	std::shared_ptr<lux::Camera> g_Camera;
 	std::shared_ptr<ScalarGrid3D> m_scalarGrid;
+	std::shared_ptr<ScalarGrid3D> m_dynGrid;
+	lux::ScalarField m_dynDensity;
 	lux::VectorField m_VectorField;
 	lux::ScalarField m_density;
+	lux::ColorField m_staticColor;
 	lux::ColorField m_color;
 
+	lux::ScalarField m_initDensity;
+	lux::ColorField m_initColor;
+	lux::ScalarField m_snowBase;
 	lux::ScalarField m_noise;
-	lux::ScalarField m_ears;
-	lux::ScalarField m_body;
+	lux::ScalarField m_staticDensity;
+	lux::ScalarField m_textBase;
+	lux::ColorField m_textBaseColor;
 	lux::ScalarField m_warpedNoise;
+
+	UTIL::NOISE::noiseParam m_snowNoise1;
+	UTIL::NOISE::noiseParam m_snowNoise2;
 
 	std::shared_ptr<std::vector<light>> m_lights;
 
